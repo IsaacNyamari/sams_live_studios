@@ -36,6 +36,13 @@ return [
         'inbox' => env('SITE_CONTACT_INBOX', 'info@samslivestudios.com'),
     ],
 
+    // First administrator created by `php artisan db:seed` (see DatabaseSeeder).
+    'seed_admin' => [
+        'name' => env('SEED_ADMIN_NAME', 'Administrator'),
+        'email' => env('SEED_ADMIN_EMAIL'),
+        'password' => env('SEED_ADMIN_PASSWORD'),
+    ],
+
     // External booking form used by every "Book Session" call to action.
     'booking_url' => 'https://docs.google.com/forms/d/e/1FAIpQLSf2Z5p6wXmFFerpIpVRryuFSnGTRpsDuVUbGNE5_KXPiCz9oQ/viewform',
 
