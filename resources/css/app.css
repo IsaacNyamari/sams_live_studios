@@ -1,0 +1,179 @@
+@import 'tailwindcss';
+@import '../../vendor/livewire/flux/dist/flux.css';
+
+@source '../views';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../vendor/livewire/flux-pro/stubs/**/*.blade.php';
+@source '../../vendor/livewire/flux/stubs/**/*.blade.php';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --color-zinc-50: #fafafa;
+    --color-zinc-100: #f5f5f5;
+    --color-zinc-200: #e5e5e5;
+    --color-zinc-300: #d4d4d4;
+    --color-zinc-400: #a3a3a3;
+    --color-zinc-500: #737373;
+    --color-zinc-600: #525252;
+    --color-zinc-700: #404040;
+    --color-zinc-800: #262626;
+    --color-zinc-900: #171717;
+    --color-zinc-950: #0a0a0a;
+
+    --color-accent: var(--color-neutral-800);
+    --color-accent-content: var(--color-neutral-800);
+    --color-accent-foreground: var(--color-white);
+}
+
+@layer theme {
+    .dark {
+        --color-accent: var(--color-white);
+        --color-accent-content: var(--color-white);
+        --color-accent-foreground: var(--color-neutral-800);
+    }
+}
+
+@layer base {
+
+    *,
+    ::after,
+    ::before,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: var(--color-gray-200, currentColor);
+    }
+}
+
+[data-flux-field]:not(ui-radio, ui-checkbox) {
+    @apply grid gap-2;
+}
+
+[data-flux-label] {
+    @apply  !mb-0 !leading-tight;
+}
+
+input:focus[data-flux-control],
+textarea:focus[data-flux-control],
+select:focus[data-flux-control] {
+    @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
+}
+
+/* \[:where(&)\]:size-4 {
+    @apply size-4;
+} */
+
+/* ---------------------------------------------------------------------------
+ | Public website — Sam's Live Studios design tokens
+ | Night-navy broadcast palette, white type and the logo's red as the accent.
+ * ------------------------------------------------------------------------- */
+@theme {
+    --font-display: var(--font-poppins, 'Poppins'), ui-sans-serif, system-ui, sans-serif;
+    --font-body: var(--font-figtree, 'Figtree'), ui-sans-serif, system-ui, sans-serif;
+
+    --color-night-950: #04060f;
+    --color-night-900: #070b18;
+    --color-night-850: #0a1021;
+    --color-night-800: #0d1529;
+    --color-night-700: #172038;
+    --color-night-600: #26304b;
+    --color-night-400: #6b7591;
+    --color-night-300: #a3abc0;
+    --color-night-200: #cad5e6;
+
+    /* Logo red (sampled from the Sam's Live Studios mark). */
+    --color-brand-400: #ff4a44;
+    --color-brand-500: #f0241e;
+    --color-brand-600: #cf1d18;
+    --color-brand-700: #a91510;
+
+    /* Gold from the existing website, kept for small highlights only. */
+    --color-gold-400: #ffc533;
+    --color-gold-500: #ffb800;
+
+    --color-paper: #f6f4ef;
+    --color-paper-200: #ebe7de;
+
+    --color-onair: #e5322d;
+
+    --animate-onair: onair 1.6s ease-in-out infinite;
+
+    @keyframes onair {
+        0%, 100% { opacity: 1; }
+        50% { opacity: .35; }
+    }
+}
+
+@layer components {
+    .site-container {
+        @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10;
+    }
+
+    /* Small uppercase label used above headings, as on the original site. */
+    .eyebrow {
+        @apply font-display text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-brand-400;
+    }
+
+    .eyebrow-dark {
+        @apply font-display text-[0.7rem] font-semibold uppercase tracking-[0.22em] text-brand-700;
+    }
+
+    .display {
+        @apply font-display font-semibold tracking-tight text-balance;
+    }
+
+    .btn-brand {
+        @apply inline-flex items-center justify-center gap-2 rounded-sm bg-brand-600 px-5 py-3 font-display text-sm font-semibold text-white transition-colors hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:opacity-60;
+    }
+
+    .btn-line {
+        @apply inline-flex items-center justify-center gap-2 rounded-sm border border-current/30 px-5 py-3 font-display text-sm font-semibold transition-colors hover:border-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500;
+    }
+
+    .link-arrow {
+        @apply inline-flex items-center gap-2 font-display text-sm font-semibold text-brand-400 underline-offset-4 hover:underline;
+    }
+
+    /* Long-form copy (legal pages). */
+    .prose-site {
+        @apply max-w-none text-[0.97rem] leading-relaxed text-night-700;
+    }
+    .prose-site h2 { @apply mt-12 mb-4 scroll-mt-28 font-display text-xl font-semibold text-night-950 first:mt-0; }
+    .prose-site h3 { @apply mt-6 mb-2 font-display text-base font-semibold text-night-950; }
+    .prose-site p { @apply mb-4; }
+    .prose-site ul { @apply mb-5 list-disc space-y-2 pl-5 marker:text-brand-600; }
+    .prose-site ol { @apply mb-5 list-decimal space-y-2 pl-5 marker:font-semibold marker:text-night-950; }
+    .prose-site strong { @apply font-semibold text-night-950; }
+    .prose-site a { @apply font-medium text-night-950 underline decoration-brand-500 decoration-2 underline-offset-2; }
+    .prose-site table { @apply mb-6 w-full text-left text-sm; }
+    .prose-site th { @apply border-b border-night-950/15 py-2 pr-4 font-display font-semibold text-night-950; }
+    .prose-site td { @apply border-b border-night-950/10 py-2 pr-4; }
+}
+
+/* Smooth cross-fade between pages when navigating with wire:navigate. */
+@media (prefers-reduced-motion: no-preference) {
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+        animation-duration: 180ms;
+    }
+}
+
+/* Flux components on the public site use the brand red as their accent. */
+.site {
+    --color-accent: var(--color-brand-600);
+    --color-accent-content: var(--color-brand-700);
+    --color-accent-foreground: var(--color-white);
+}
+
+/* The persisted header's wrapper must be the sticky element: sticky only works within its parent. */
+[x-persist='site-header'] {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+}
+
+[x-cloak] {
+    display: none !important;
+}
