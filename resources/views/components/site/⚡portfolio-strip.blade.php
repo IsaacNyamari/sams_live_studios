@@ -13,7 +13,7 @@ new class extends Component
     public function with(): array
     {
         return [
-            'albums' => Portfolio::albums(),
+            'albums' => Portfolio::albums()->take(5),
         ];
     }
 
@@ -33,19 +33,23 @@ new class extends Component
 ?>
 
 <div class="mt-5">
+    @if ($albums->isNotEmpty())
     <ul class="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
         @foreach ($albums as $album)
             <li wire:key="strip-{{ $album['slug'] }}" @class(['hidden lg:block' => $loop->index === 4, 'sm:hidden lg:block' => $loop->index === 3])>
                 <a href="{{ route('portfolio', ['album' => $album['slug']]) }}" wire:navigate class="group block">
                     <span class="block aspect-square overflow-hidden rounded-sm bg-night-800">
-                        <img src="{{ $album['cover']['thumb'] }}" alt="{{ $album['title'] }} — {{ $album['description'] }}" loading="lazy" class="size-full object-cover transition-transform duration-500 group-hover:scale-105">
+                        @if ($album['cover'])
+                            <img src="{{ $album['cover']['thumb'] }}" alt="{{ $album['title'] }} — {{ $album['description'] }}" loading="lazy" class="size-full object-cover transition-transform duration-500 group-hover:scale-105">
+                        @endif
                     </span>
                     <span class="mt-3 block font-display text-sm font-semibold text-white group-hover:text-brand-400">{{ $album['title'] }}</span>
-                    <span class="block text-xs text-night-400">{{ count($album['photos']) }} photos</span>
+                    <span class="block text-xs text-night-400">{{ $album['count'] }} photos</span>
                 </a>
             </li>
         @endforeach
     </ul>
+    @endif
     <div class="mt-10 flex justify-center">
         <a href="{{ route('portfolio') }}" wire:navigate class="btn-line text-white">View the full portfolio <flux:icon.arrow-right variant="micro" /></a>
     </div>

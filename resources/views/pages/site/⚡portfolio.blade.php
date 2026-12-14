@@ -8,28 +8,15 @@ use Livewire\Component;
 
 new #[Layout('layouts::site')] class extends Component
 {
-    /** Category filter, e.g. "Weddings". Empty shows everything. */
-    #[Url(as: 'category', except: '')]
-    public string $category = '';
-
     /** Slug of the album open in the viewer; pushed to history so Back closes it. */
     #[Url(as: 'album', except: '', history: true)]
     public string $album = '';
 
     public function mount(): void
     {
-        if ($this->category !== '' && ! in_array($this->category, Portfolio::categories(), true)) {
-            $this->category = '';
-        }
-
         if ($this->album !== '' && Portfolio::find($this->album) === null) {
             $this->album = '';
         }
-    }
-
-    public function filter(string $category = ''): void
-    {
-        $this->category = in_array($category, Portfolio::categories(), true) ? $category : '';
     }
 
     public function open(string $slug): void
@@ -46,9 +33,7 @@ new #[Layout('layouts::site')] class extends Component
     #[Computed]
     public function albums()
     {
-        return Portfolio::albums()
-            ->when($this->category !== '', fn ($albums) => $albums->where('category', $this->category))
-            ->values();
+        return Portfolio::albums();
     }
 
     /** @return array<string, mixed>|null */
@@ -56,12 +41,6 @@ new #[Layout('layouts::site')] class extends Component
     public function current(): ?array
     {
         return Portfolio::find($this->album ?: null);
-    }
-
-    /** @return array<string, mixed> */
-    public function with(): array
-    {
-        return ['categories' => Portfolio::categories()];
     }
 };
 ?>
@@ -77,36 +56,17 @@ new #[Layout('layouts::site')] class extends Component
 
     <section class="bg-night-950 py-14 sm:py-20">
         <div class="site-container">
-            {{-- Filters --}}
-            <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter albums by category">
-                <button
-                    type="button"
-                    wire:click="filter('')"
-                    aria-pressed="{{ $category === '' ? 'true' : 'false' }}"
-                    @class(['rounded-sm px-4 py-2 font-display text-sm font-medium transition-colors', 'bg-white text-night-950' => $category === '', 'border border-white/15 text-night-300 hover:border-white/40 hover:text-white' => $category !== ''])
-                >All work</button>
-                @foreach ($categories as $item)
-                    <button
-                        type="button"
-                        wire:key="cat-{{ $item }}"
-                        wire:click="filter(@js($item))"
-                        aria-pressed="{{ $category === $item ? 'true' : 'false' }}"
-                        @class(['rounded-sm px-4 py-2 font-display text-sm font-medium transition-colors', 'bg-white text-night-950' => $category === $item, 'border border-white/15 text-night-300 hover:border-white/40 hover:text-white' => $category !== $item])
-                    >{{ $item }}</button>
-                @endforeach
-                <span wire:loading wire:target="filter" class="ml-2 text-xs text-night-400">Loading…</span>
-            </div>
-
             {{-- Albums --}}
-            <ul class="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3" wire:loading.class="opacity-60" wire:target="filter">
+            <ul class="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3" wire:loading.class="opacity-60" wire:target="open">
                 @forelse ($this->albums as $item)
                     <li wire:key="album-{{ $item['slug'] }}">
                         <button type="button" wire:click="open('{{ $item['slug'] }}')" class="group block w-full text-left">
                             <span class="relative block aspect-[4/3] overflow-hidden rounded-sm bg-night-800">
-                                <img src="{{ $item['cover']['thumb'] }}" alt="" loading="lazy" class="size-full object-cover transition-transform duration-700 group-hover:scale-105">
-                                <span class="absolute top-3 left-3 rounded-[2px] bg-night-950/85 px-2 py-1 font-display text-[0.65rem] font-semibold tracking-[0.16em] text-white uppercase">{{ $item['category'] }}</span>
+                                @if ($item['cover'])
+                                    <img src="{{ $item['cover']['thumb'] }}" alt="" loading="lazy" class="size-full object-cover transition-transform duration-700 group-hover:scale-105">
+                                @endif
                                 <span class="absolute right-3 bottom-3 flex items-center gap-1.5 rounded-[2px] bg-night-950/85 px-2 py-1 text-xs text-white">
-                                    <flux:icon.photo variant="micro" class="size-3.5" /> {{ count($item['photos']) }}
+                                    <flux:icon.photo variant="micro" class="size-3.5" /> {{ $item['count'] }}
                                 </span>
                             </span>
                             <span class="mt-4 block font-display text-lg font-semibold text-white group-hover:text-brand-400">{{ $item['title'] }}</span>
@@ -114,7 +74,7 @@ new #[Layout('layouts::site')] class extends Component
                         </button>
                     </li>
                 @empty
-                    <li class="col-span-full py-16 text-center text-night-300">No albums in this category yet.</li>
+                    <li class="col-span-full py-16 text-center text-night-300">New albums are on their way. Check back soon.</li>
                 @endforelse
             </ul>
         </div>
@@ -143,7 +103,7 @@ new #[Layout('layouts::site')] class extends Component
             <div class="site-container py-8 sm:py-12">
                 <div class="flex items-start justify-between gap-6 border-b border-white/10 pb-6">
                     <div>
-                        <p class="eyebrow">{{ $this->current['category'] }} · {{ count($this->current['photos']) }} photos</p>
+                        <p class="eyebrow">{{ $this->current['count'] }} photos</p>
                         <h2 id="album-title" class="display mt-3 text-2xl text-white sm:text-3xl">{{ $this->current['title'] }}</h2>
                         <p class="mt-2 text-night-300">{{ $this->current['description'] }}</p>
                     </div>
@@ -156,7 +116,7 @@ new #[Layout('layouts::site')] class extends Component
                     @foreach ($this->current['photos'] as $photo)
                         <li class="mb-4 break-inside-avoid" wire:key="photo-{{ $loop->index }}">
                             <button type="button" x-on:click="show({{ $loop->index }})" class="block w-full overflow-hidden rounded-sm bg-night-800" aria-label="View photo {{ $loop->iteration }} of {{ count($this->current['photos']) }}">
-                                <img src="{{ $photo['thumb'] }}" alt="{{ $this->current['title'] }} — photo {{ $loop->iteration }}" loading="lazy" class="w-full transition-opacity hover:opacity-85">
+                                <img src="{{ $photo['thumb'] }}" alt="{{ $photo['alt'] ?: $this->current['title'].' — photo '.$loop->iteration }}" loading="lazy" class="w-full transition-opacity hover:opacity-85">
                             </button>
                         </li>
                     @endforeach

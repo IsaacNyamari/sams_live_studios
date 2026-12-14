@@ -2,64 +2,96 @@
 
 namespace App\Support;
 
+use App\Models\Album;
+use App\Models\AlbumImage;
+use App\Models\Media;
 use Illuminate\Support\Collection;
 
 /**
- * Read-only access to the portfolio albums defined in config/site.php.
- * Photos live in public/images/site/portfolio as `{name}.webp` (large)
- * and `{name}-thumb.webp` (grid thumbnail).
+ * Portfolio data for the public site, read from the gallery albums that
+ * admins manage (published albums with at least one published image).
  *
- * @phpstan-type Photo array{full: string, thumb: string}
- * @phpstan-type Album array{slug: string, title: string, description: string, category: string, cover: Photo, photos: non-empty-list<Photo>}
+ * @phpstan-type Photo array{full: string, thumb: string, alt: string}
+ * @phpstan-type AlbumSummary array{slug: string, title: string, description: string, count: int, cover: Photo|null}
+ * @phpstan-type AlbumDetail array{slug: string, title: string, description: string, count: int, cover: Photo|null, photos: list<Photo>}
  */
 final class Portfolio
 {
     /**
-     * @return Collection<int, Album>
+     * Published albums with their cover and photo count, in admin order.
+     *
+     * @return Collection<int, AlbumSummary>
      */
     public static function albums(): Collection
     {
-        /** @var list<array{slug: string, title: string, description: string, category: string, photos: non-empty-list<string>}> $config */
-        $config = config('site.albums', []);
-
-        $albums = [];
-
-        foreach ($config as $album) {
-            $photos = array_map(self::photo(...), $album['photos']);
-
-            $albums[] = [
-                'slug' => $album['slug'],
-                'title' => $album['title'],
-                'description' => $album['description'],
-                'category' => $album['category'],
-                'cover' => $photos[0],
-                'photos' => $photos,
-            ];
-        }
-
-        return new Collection($albums);
+        return Album::query()
+            ->published()
+            ->whereHas('publishedImages')
+            ->with(['cover', 'publishedImages' => fn ($query) => $query->with('media')->limit(1)])
+            ->withCount('publishedImages')
+            ->orderBy('sort_order')
+            ->orderByDesc('published_at')
+            ->get()
+            ->map(fn (Album $album): array => [
+                'slug' => $album->slug,
+                'title' => $album->title,
+                'description' => (string) $album->description,
+                'count' => (int) $album->getAttribute('published_images_count'),
+                'cover' => self::photo($album->cover?->isReady() ? $album->cover : $album->publishedImages->first()?->media),
+            ])
+            ->values();
     }
 
     /**
-     * @return Album|null
+     * One published album with all of its published photos.
+     *
+     * @return AlbumDetail|null
      */
     public static function find(?string $slug): ?array
     {
-        return $slug === null ? null : self::albums()->firstWhere('slug', $slug);
-    }
+        if (blank($slug)) {
+            return null;
+        }
 
-    /** @return list<string> */
-    public static function categories(): array
-    {
-        return array_values(array_unique(self::albums()->map(fn (array $album): string => $album['category'])->all()));
-    }
+        $album = Album::query()->published()->where('slug', $slug)->first();
 
-    /** @return Photo */
-    private static function photo(string $name): array
-    {
+        if ($album === null) {
+            return null;
+        }
+
+        $photos = array_values(array_filter(
+            $album->publishedImages()->with('media')->get()
+                ->map(fn (AlbumImage $image): ?array => self::photo($image->media, $image->displayCaption()))
+                ->all(),
+        ));
+
+        if ($photos === []) {
+            return null;
+        }
+
         return [
-            'full' => asset("images/site/portfolio/{$name}.webp"),
-            'thumb' => asset("images/site/portfolio/{$name}-thumb.webp"),
+            'slug' => $album->slug,
+            'title' => $album->title,
+            'description' => (string) $album->description,
+            'count' => count($photos),
+            'cover' => $photos[0],
+            'photos' => $photos,
+        ];
+    }
+
+    /** @return Photo|null */
+    private static function photo(?Media $media, ?string $caption = null): ?array
+    {
+        if ($media === null || ! $media->isReady()) {
+            return null;
+        }
+
+        $format = $media->hasWebp() ? 'webp' : 'fallback';
+
+        return [
+            'full' => (string) $media->url('large', $format),
+            'thumb' => (string) $media->url('medium', $format),
+            'alt' => $caption ?: $media->altText(),
         ];
     }
 }

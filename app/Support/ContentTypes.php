@@ -66,6 +66,7 @@ final class ContentTypes
                     ['name' => 'title', 'label' => 'Title', 'type' => 'text', 'rules' => ['required', 'string', 'max:200']],
                     ['name' => 'summary', 'label' => 'Summary', 'type' => 'textarea', 'rules' => ['nullable', 'string', 'max:1000']],
                     ['name' => 'body', 'label' => 'Description', 'type' => 'longtext', 'rules' => ['nullable', 'string']],
+                    ['name' => 'ideal_for', 'label' => 'Ideal for (e.g. "Concerts, church services and large gatherings")', 'type' => 'text', 'rules' => ['nullable', 'string', 'max:200']],
                     ['name' => 'is_published', 'label' => 'Published', 'type' => 'switch', 'rules' => ['boolean']],
                 ],
                 'media' => [

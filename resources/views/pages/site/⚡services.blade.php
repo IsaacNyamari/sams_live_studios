@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Service;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
@@ -36,7 +37,7 @@ new #[Layout('layouts::site')] class extends Component
     public function with(): array
     {
         return [
-            'services' => config('site.services'),
+            'services' => Service::query()->forSite()->get(),
             'solutions' => config('site.solutions'),
             'packages' => config('site.packages'),
         ];
@@ -54,7 +55,7 @@ new #[Layout('layouts::site')] class extends Component
     >
         <nav aria-label="Services on this page" class="mt-10 flex flex-wrap gap-2">
             @foreach ($services as $service)
-                <a href="#{{ $service['slug'] }}" class="rounded-sm border border-white/15 px-3 py-1.5 text-xs text-night-200 transition-colors hover:border-white/40 hover:text-white">{{ $service['title'] }}</a>
+                <a href="#{{ $service->slug }}" class="rounded-sm border border-white/15 px-3 py-1.5 text-xs text-night-200 transition-colors hover:border-white/40 hover:text-white">{{ $service->title }}</a>
             @endforeach
         </nav>
     </x-site.page-header>
@@ -62,27 +63,35 @@ new #[Layout('layouts::site')] class extends Component
     {{-- Core services --}}
     <section class="bg-night-950 py-20 sm:py-28">
         <div class="site-container space-y-20 sm:space-y-28">
-            @foreach ($services as $service)
-                <article id="{{ $service['slug'] }}" wire:key="svc-{{ $service['slug'] }}" class="grid scroll-mt-28 items-center gap-10 lg:grid-cols-12 lg:gap-16">
+            @forelse ($services as $service)
+                <article id="{{ $service->slug }}" wire:key="svc-{{ $service->id }}" class="grid scroll-mt-28 items-center gap-10 lg:grid-cols-12 lg:gap-16">
                     <figure @class(['overflow-hidden rounded-sm bg-night-800 lg:col-span-7', 'lg:order-2' => $loop->even])>
-                        <img src="{{ asset($service['image']) }}" alt="{{ $service['title'] }} by Sam's Live Studios" loading="lazy" class="aspect-[3/2] size-full object-cover {{ $service['image_position'] ?? '' }}">
+                        <x-media.picture :media="$service->firstMedia('image')" variant="large" sizes="(min-width: 1024px) 55vw, 100vw" img-class="aspect-[16/10] size-full object-cover" />
                     </figure>
                     <div class="lg:col-span-5">
-                        <p class="font-display text-sm font-semibold text-brand-400 tabular-nums">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }} / {{ str_pad(count($services), 2, '0', STR_PAD_LEFT) }}</p>
-                        <h2 class="display mt-4 text-3xl text-white sm:text-4xl">{{ $service['title'] }}</h2>
-                        <p class="mt-5 text-lg leading-relaxed text-night-200">{{ $service['summary'] }}</p>
-                        <p class="mt-4 leading-relaxed text-night-300">{{ $service['body'] }}</p>
-                        <p class="mt-6 border-l-2 border-brand-600 pl-4 text-sm text-night-300">
-                            <span class="block font-display text-xs font-semibold tracking-[0.16em] text-night-400 uppercase">Ideal for</span>
-                            {{ $service['ideal_for'] }}
-                        </p>
+                        <p class="font-display text-sm font-semibold text-brand-400 tabular-nums">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }} / {{ str_pad($services->count(), 2, '0', STR_PAD_LEFT) }}</p>
+                        <h2 class="display mt-4 text-3xl text-white sm:text-4xl">{{ $service->title }}</h2>
+                        @if ($service->summary)
+                            <p class="mt-5 text-lg leading-relaxed text-night-200">{{ $service->summary }}</p>
+                        @endif
+                        @foreach ($service->paragraphs() as $paragraph)
+                            <p class="mt-4 leading-relaxed text-night-300">{{ $paragraph }}</p>
+                        @endforeach
+                        @if ($service->ideal_for)
+                            <p class="mt-6 border-l-2 border-brand-600 pl-4 text-sm text-night-300">
+                                <span class="block font-display text-xs font-semibold tracking-[0.16em] text-night-400 uppercase">Ideal for</span>
+                                {{ $service->ideal_for }}
+                            </p>
+                        @endif
                         <div class="mt-8 flex flex-wrap gap-3">
                             <x-site.book-link class="btn-brand">Book a session</x-site.book-link>
                             <a href="{{ route('contact') }}" wire:navigate class="btn-line text-white">Ask a question</a>
                         </div>
                     </div>
                 </article>
-            @endforeach
+            @empty
+                <p class="text-night-300">Our services are being updated. Please <a href="{{ route('contact') }}" wire:navigate class="text-white underline underline-offset-4">contact us</a> about your production.</p>
+            @endforelse
         </div>
     </section>
 

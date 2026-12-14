@@ -46,6 +46,7 @@ class SiteContentSeeder extends Seeder
                     'title' => $data['title'],
                     'summary' => $data['summary'],
                     'body' => $data['body'],
+                    'ideal_for' => $data['ideal_for'],
                     'is_published' => true,
                     'sort_order' => $order,
                 ],

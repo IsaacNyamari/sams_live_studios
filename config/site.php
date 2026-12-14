@@ -77,7 +77,6 @@ return [
             'summary' => 'Complete multi-camera coverage for concerts, events and gatherings.',
             'body' => 'Multi-camera event coverage, vision switching, on-screen graphics, direction and broadcast-ready delivery — from the first camera setup to the final programme feed.',
             'image' => 'images/site/service-live-event.webp',
-            'image_position' => 'object-left',
             'ideal_for' => 'Concerts, church services and large gatherings',
         ],
         [

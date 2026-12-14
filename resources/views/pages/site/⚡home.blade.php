@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Service;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -9,7 +10,7 @@ new #[Layout('layouts::site')] class extends Component
     public function with(): array
     {
         return [
-            'services' => array_slice(config('site.services'), 0, 4),
+            'services' => Service::query()->forSite()->limit(4)->get(),
             'packages' => config('site.packages'),
             'capabilities' => config('site.capabilities'),
             'reel' => config('site.reel'),
@@ -95,15 +96,15 @@ new #[Layout('layouts::site')] class extends Component
 
             <ol class="divide-y divide-white/10 border-y border-white/10 lg:col-span-8">
                 @foreach ($services as $service)
-                    <li wire:key="service-{{ $service['slug'] }}">
-                        <a href="{{ route('services') }}#{{ $service['slug'] }}" wire:navigate class="group grid gap-5 py-7 sm:grid-cols-[auto_1fr_11rem] sm:items-center sm:gap-8">
+                    <li wire:key="service-{{ $service->id }}">
+                        <a href="{{ route('services') }}#{{ $service->slug }}" wire:navigate class="group grid gap-5 py-7 sm:grid-cols-[auto_1fr_11rem] sm:items-center sm:gap-8">
                             <span class="font-display text-sm font-semibold text-brand-400 tabular-nums">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
                             <span>
-                                <span class="block font-display text-xl font-semibold text-white transition-colors group-hover:text-brand-400 sm:text-2xl">{{ $service['title'] }}</span>
-                                <span class="mt-2 block text-night-300">{{ $service['summary'] }}</span>
+                                <span class="block font-display text-xl font-semibold text-white transition-colors group-hover:text-brand-400 sm:text-2xl">{{ $service->title }}</span>
+                                <span class="mt-2 block text-night-300">{{ $service->summary }}</span>
                             </span>
                             <span class="relative block aspect-[3/2] overflow-hidden rounded-sm bg-night-800">
-                                <img src="{{ asset($service['image']) }}" alt="{{ $service['title'] }}" loading="lazy" class="size-full object-cover {{ $service['image_position'] ?? '' }} transition-transform duration-500 group-hover:scale-105">
+                                <x-media.picture :media="$service->firstMedia('image')" variant="thumb" sizes="11rem" :alt="$service->title" class="block size-full" img-class="size-full object-cover transition-transform duration-500 group-hover:scale-105" />
                             </span>
                         </a>
                     </li>
