@@ -4,6 +4,7 @@
             ['About us', route('about')],
             ['Services', route('services')],
             ['Portfolio', route('portfolio')],
+            ['Gallery', route('gallery.index')],
             ['Live broadcast', route('live')],
             ['Contact us', route('contact')],
             ['Support the studio fund', route('donate')],

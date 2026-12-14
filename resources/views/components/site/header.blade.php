@@ -4,6 +4,7 @@
         ['label' => 'About', 'route' => 'about'],
         ['label' => 'Services', 'route' => 'services'],
         ['label' => 'Portfolio', 'route' => 'portfolio'],
+        ['label' => 'Gallery', 'route' => 'gallery.index'],
         ['label' => 'Live', 'route' => 'live'],
         ['label' => 'Contact', 'route' => 'contact'],
     ];
@@ -54,7 +55,7 @@
                         <a
                             href="{{ route($item['route']) }}"
                             wire:navigate
-                            wire:current.exact="!text-white after:!scale-x-100"
+                            @if ($item['route'] === 'home') wire:current.exact="!text-white after:!scale-x-100" @else wire:current="!text-white after:!scale-x-100" @endif
                             class="relative px-3 py-2 font-display text-sm font-medium text-night-300 transition-colors after:absolute after:inset-x-3 after:-bottom-0.5 after:h-0.5 after:origin-left after:scale-x-0 after:bg-brand-500 after:transition-transform hover:text-white"
                         >
                             {{ $item['label'] }}
@@ -107,7 +108,7 @@
                         <a
                             href="{{ route($item['route']) }}"
                             wire:navigate
-                            wire:current.exact="!text-white [&>span:first-child]:!text-brand-400"
+                            @if ($item['route'] === 'home') wire:current.exact="!text-white [&>span:first-child]:!text-brand-400" @else wire:current="!text-white [&>span:first-child]:!text-brand-400" @endif
                             class="flex items-baseline gap-4 py-4 font-display text-2xl font-semibold text-night-200"
                         >
                             <span class="w-6 text-xs font-medium text-night-400 tabular-nums">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</span>
@@ -117,7 +118,7 @@
                 @endforeach
                 <li>
                     <a href="{{ route('donate') }}" wire:navigate class="flex items-baseline gap-4 py-4 font-display text-2xl font-semibold text-night-200">
-                        <span class="w-6 text-xs font-medium text-night-400 tabular-nums">07</span>
+                        <span class="w-6 text-xs font-medium text-night-400 tabular-nums">{{ str_pad(count($nav) + 1, 2, '0', STR_PAD_LEFT) }}</span>
                         Support the studio
                     </a>
                 </li>

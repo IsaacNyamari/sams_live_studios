@@ -16,6 +16,7 @@ class SeoController extends Controller
         'services' => ['monthly', '0.9'],
         'about' => ['monthly', '0.8'],
         'portfolio' => ['weekly', '0.8'],
+        'gallery.index' => ['weekly', '0.7'],
         'contact' => ['yearly', '0.8'],
         'donate' => ['monthly', '0.6'],
         'live' => ['weekly', '0.6'],

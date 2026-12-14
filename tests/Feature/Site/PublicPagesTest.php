@@ -75,6 +75,7 @@ test('the sitemap lists the public pages', function () {
         ->assertOk()
         ->assertHeader('Content-Type', 'application/xml; charset=UTF-8')
         ->assertSee('<loc>'.route('services').'</loc>', false)
+        ->assertSee('<loc>'.route('gallery.index').'</loc>', false)
         ->assertSee('<loc>'.route('legal.booking').'</loc>', false);
 });
 
