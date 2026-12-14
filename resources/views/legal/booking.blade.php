@@ -1,7 +1,7 @@
 <h2 id="how-to-book">How to book</h2>
 <p>Booking studio time at {{ config('site.name') }} is straightforward:</p>
 <ol>
-    <li>Contact us by phone, email or our <a href="{{ config('site.booking_url') }}" target="_blank" rel="noopener">online booking form</a> to check availability.</li>
+    <li>Contact us by phone, email or our <x-site.book-link :icon="false">online booking form</x-site.book-link> to check availability.</li>
     <li>Tell us your production type, duration, technical requirements and preferred date and time.</li>
     <li>Receive a confirmation email with your booking details and invoice.</li>
     <li>Pay the 50% deposit to secure your booking.</li>

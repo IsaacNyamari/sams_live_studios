@@ -37,9 +37,7 @@ new #[Layout('layouts::site')] class extends Component
                     Broadcast-quality live streaming, photography, videography and studio services built for brands, churches, conferences, creators and unforgettable events.
                 </p>
                 <div class="mt-9 flex flex-col gap-3 sm:flex-row">
-                    <a href="{{ config('site.booking_url') }}" target="_blank" rel="noopener" class="btn-brand !py-3.5">
-                        Book a session <flux:icon.arrow-up-right variant="micro" />
-                    </a>
+                    <x-site.book-link class="btn-brand !py-3.5">Book a session</x-site.book-link>
                     <a href="{{ route('services') }}" wire:navigate class="btn-line !py-3.5 text-white">
                         Explore services <flux:icon.arrow-right variant="micro" />
                     </a>

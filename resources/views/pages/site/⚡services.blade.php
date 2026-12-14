@@ -77,7 +77,7 @@ new #[Layout('layouts::site')] class extends Component
                             {{ $service['ideal_for'] }}
                         </p>
                         <div class="mt-8 flex flex-wrap gap-3">
-                            <a href="{{ config('site.booking_url') }}" target="_blank" rel="noopener" class="btn-brand">Book a session <flux:icon.arrow-up-right variant="micro" /></a>
+                            <x-site.book-link class="btn-brand">Book a session</x-site.book-link>
                             <a href="{{ route('contact') }}" wire:navigate class="btn-line text-white">Ask a question</a>
                         </div>
                     </div>
@@ -140,7 +140,7 @@ new #[Layout('layouts::site')] class extends Component
                             <span class="block font-display text-xs font-semibold tracking-[0.16em] text-night-400 uppercase">Engineered for</span>
                             <span class="mt-1 block font-display text-lg font-semibold text-white">{{ $this->active['engineered_for'] }}</span>
                         </p>
-                        <a href="{{ config('site.booking_url') }}" target="_blank" rel="noopener" class="btn-brand">Book this tier <flux:icon.arrow-up-right variant="micro" /></a>
+                        <x-site.book-link class="btn-brand">Book this tier</x-site.book-link>
                     </div>
                 </div>
                 <figure class="overflow-hidden rounded-sm bg-night-800 lg:col-span-6">

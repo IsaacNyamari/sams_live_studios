@@ -66,13 +66,15 @@
         </nav>
 
         <div class="flex items-center gap-2">
+            @if (Route::has('bookings.mine'))
+                @auth
+                    <a href="{{ route('bookings.mine') }}" wire:navigate wire:current="!text-white" class="hidden px-3 py-2 font-display text-sm font-medium whitespace-nowrap text-night-300 hover:text-white xl:inline-flex">My bookings</a>
+                @endauth
+            @endif
             <a href="{{ route('donate') }}" wire:navigate wire:current="!text-white" class="hidden px-3 py-2 font-display text-sm font-medium whitespace-nowrap text-night-300 hover:text-white xl:inline-flex">
                 Support us
             </a>
-            <a href="{{ config('site.booking_url') }}" target="_blank" rel="noopener" class="btn-brand hidden !py-2.5 whitespace-nowrap sm:inline-flex">
-                Book a session
-                <flux:icon.arrow-up-right variant="micro" />
-            </a>
+            <x-site.book-link class="btn-brand hidden !py-2.5 whitespace-nowrap sm:inline-flex">Book a session</x-site.book-link>
 
             <button
                 type="button"
@@ -122,12 +124,19 @@
                         Support the studio
                     </a>
                 </li>
+                @if (Route::has('bookings.mine'))
+                    @auth
+                        <li>
+                            <a href="{{ route('bookings.mine') }}" wire:navigate class="flex items-baseline gap-4 py-4 font-display text-2xl font-semibold text-night-200">
+                                <span class="w-6 text-xs font-medium text-night-400 tabular-nums">{{ str_pad(count($nav) + 2, 2, '0', STR_PAD_LEFT) }}</span>
+                                My bookings
+                            </a>
+                        </li>
+                    @endauth
+                @endif
             </ul>
 
-            <a href="{{ config('site.booking_url') }}" target="_blank" rel="noopener" class="btn-brand mt-8 w-full !py-4">
-                Book a session
-                <flux:icon.arrow-up-right variant="micro" />
-            </a>
+            <x-site.book-link class="btn-brand mt-8 w-full !py-4">Book a session</x-site.book-link>
 
             <div class="mt-auto space-y-2 pt-10 text-sm text-night-300">
                 @foreach (config('site.contact.phones') as $phone)

@@ -93,3 +93,19 @@ test('robots.txt points crawlers at the sitemap in production', function () {
         ->assertSee('Sitemap: '.route('sitemap'))
         ->assertSee('Disallow: /admin');
 });
+
+test('booking buttons use the external booking form until the in-app form exists', function () {
+    $this->get(route('services'))
+        ->assertOk()
+        ->assertSee('href="'.config('site.booking_url').'"', false);
+});
+
+test('booking buttons switch to the in-app booking form when it is available', function () {
+    Route::get('book-test', fn () => 'book')->name('bookings.create');
+    Route::getRoutes()->refreshNameLookups();
+
+    $this->get(route('services'))
+        ->assertOk()
+        ->assertSee('href="'.route('bookings.create').'"', false)
+        ->assertDontSee(config('site.booking_url'), false);
+});

@@ -10,7 +10,7 @@
             ['Support the studio fund', route('donate')],
         ],
         'Resources' => [
-            ['Book a session', config('site.booking_url'), true],
+            ['Book a session', 'book'],
             ['FAQs', route('faqs')],
             ['Booking policy', route('legal.booking')],
             ['Privacy policy', route('legal.privacy')],
@@ -38,13 +38,18 @@
                 <ul class="mt-5 space-y-3">
                     @foreach ($links as $link)
                         <li>
-                            @if ($link[2] ?? false)
-                                <a href="{{ $link[1] }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 hover:text-white">{{ $link[0] }} <flux:icon.arrow-up-right variant="micro" class="size-3.5" /></a>
+                            @if ($link[1] === 'book')
+                                <x-site.book-link :icon="false" class="hover:text-white">{{ $link[0] }}</x-site.book-link>
                             @else
                                 <a href="{{ $link[1] }}" wire:navigate class="hover:text-white">{{ $link[0] }}</a>
                             @endif
                         </li>
                     @endforeach
+                    @if ($heading === 'Resources' && Route::has('bookings.mine'))
+                        @auth
+                            <li><a href="{{ route('bookings.mine') }}" wire:navigate class="hover:text-white">My bookings</a></li>
+                        @endauth
+                    @endif
                 </ul>
             </div>
         @endforeach
