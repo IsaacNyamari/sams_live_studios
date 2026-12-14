@@ -1,113 +1,91 @@
+@php
+    $user = auth()->user();
+    $role = $user->getRoleNames()->first();
+    $roleLabel = $role ? str($role)->headline()->toString() : __('Client');
+@endphp
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         @include('partials.head')
     </head>
-    <body class="min-h-screen bg-white dark:bg-zinc-800">
-        <flux:sidebar sticky collapsible="mobile" class="border-e border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900">
-            <flux:sidebar.header>
-                <x-app-logo :sidebar="true" href="{{ route('dashboard') }}" wire:navigate />
-                <flux:sidebar.collapse class="lg:hidden" />
-            </flux:sidebar.header>
+    <body class="app-shell min-h-screen text-night-950 antialiased dark:text-white">
+        {{-- Floating night-navy sidebar card --}}
+        <flux:sidebar sticky collapsible="mobile" class="w-[18.5rem] border-0 bg-transparent p-0 lg:h-dvh lg:p-4">
+            <div class="dark flex min-h-dvh flex-1 flex-col gap-5 bg-night-900 bg-[radial-gradient(30rem_20rem_at_0%_0%,rgb(240_36_30/0.12),transparent_70%)] p-4 text-white lg:min-h-0 lg:rounded-[1.75rem] lg:shadow-2xl lg:shadow-night-950/30 lg:ring-1 lg:ring-white/5">
+                <div class="flex items-center justify-between gap-2">
+                    <x-app-logo :sidebar="true" href="{{ route('dashboard') }}" wire:navigate />
+                    <flux:sidebar.collapse class="lg:hidden" />
+                </div>
 
-            <flux:sidebar.nav>
-                <flux:sidebar.group :heading="__('Platform')" class="grid">
-                    <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
-                        {{ __('Dashboard') }}
-                    </flux:sidebar.item>
-                </flux:sidebar.group>
+                <div class="flex items-center gap-3 rounded-2xl bg-white/[0.04] p-3 ring-1 ring-white/10">
+                    <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700">
+                        <flux:icon.video-camera variant="mini" class="size-5 text-white" />
+                    </span>
+                    <div class="min-w-0">
+                        <p class="font-display text-[0.65rem] font-semibold tracking-[0.18em] text-night-400 uppercase">{{ __('Studio access') }}</p>
+                        <p class="truncate font-display text-sm font-semibold text-white">{{ $roleLabel }}</p>
+                    </div>
+                </div>
 
-                @canany(['media.view', 'gallery.manage'])
-                    <flux:sidebar.group :heading="__('Media')" class="grid">
-                        @can('media.view')
-                            <flux:sidebar.item icon="photo" :href="route('admin.media.index')" :current="request()->routeIs('admin.media.*')" wire:navigate>{{ __('Media library') }}</flux:sidebar.item>
-                        @endcan
-                        @can('gallery.manage')
-                            <flux:sidebar.item icon="rectangle-stack" :href="route('admin.gallery.index')" :current="request()->routeIs('admin.gallery.*')" wire:navigate>{{ __('Gallery') }}</flux:sidebar.item>
-                        @endcan
-                    </flux:sidebar.group>
-                @endcanany
+                <nav class="-mx-1 flex flex-1 flex-col gap-6 overflow-y-auto px-1 [scrollbar-color:rgb(255_255_255/0.15)_transparent] [scrollbar-width:thin]" aria-label="{{ __('Dashboard') }}">
+                    <div class="grid gap-1">
+                        <p class="app-nav-heading">{{ __('Studio') }}</p>
+                        <x-app.nav-item icon="squares-2x2" :href="route('dashboard')" :current="request()->routeIs('dashboard')">{{ __('Dashboard') }}</x-app.nav-item>
+                        <x-app.nav-item icon="calendar-days" :href="route('bookings.mine')" :current="request()->routeIs('bookings.mine')">{{ __('My bookings') }}</x-app.nav-item>
+                    </div>
 
-                @can('content.manage')
-                    <flux:sidebar.group :heading="__('Content')" class="grid">
-                        @foreach (App\Support\ContentTypes::all() as $type => $def)
-                            <flux:sidebar.item :icon="['posts' => 'newspaper', 'projects' => 'briefcase', 'services' => 'wrench-screwdriver', 'testimonials' => 'chat-bubble-left-right'][$type]" :href="route('admin.'.$type.'.index')" :current="request()->routeIs('admin.'.$type.'.*')" wire:navigate>{{ __($def['label']) }}</flux:sidebar.item>
-                        @endforeach
-                        @foreach (App\Models\Page::KEYS as $key => $label)
-                            <flux:sidebar.item icon="document-text" :href="route('admin.pages.edit', $key)" :current="request()->is('admin/pages/'.$key)" wire:navigate>{{ __($label) }}</flux:sidebar.item>
-                        @endforeach
-                        @can('settings.manage')
-                            <flux:sidebar.item icon="cog-6-tooth" :href="route('admin.settings')" :current="request()->routeIs('admin.settings')" wire:navigate>{{ __('Site settings') }}</flux:sidebar.item>
-                        @endcan
-                    </flux:sidebar.group>
-                @endcan
-            </flux:sidebar.nav>
-
-            <flux:spacer />
-
-            <flux:sidebar.nav>
-                <flux:sidebar.item icon="globe-alt" :href="route('gallery.index')" target="_blank">
-                    {{ __('View public gallery') }}
-                </flux:sidebar.item>
-            </flux:sidebar.nav>
-
-            <x-desktop-user-menu class="hidden lg:block" :name="auth()->user()->name" />
-        </flux:sidebar>
-
-        <!-- Mobile User Menu -->
-        <flux:header class="lg:hidden">
-            <flux:sidebar.toggle class="lg:hidden" icon="bars-2" inset="left" />
-
-            <flux:spacer />
-
-            <flux:dropdown position="top" align="end">
-                <flux:profile
-                    :initials="auth()->user()->initials()"
-                    icon-trailing="chevron-down"
-                />
-
-                <flux:menu>
-                    <flux:menu.radio.group>
-                        <div class="p-0 text-sm font-normal">
-                            <div class="flex items-center gap-2 px-1 py-1.5 text-start text-sm">
-                                <flux:avatar
-                                    :name="auth()->user()->name"
-                                    :initials="auth()->user()->initials()"
-                                />
-
-                                <div class="grid flex-1 text-start text-sm leading-tight">
-                                    <flux:heading class="truncate">{{ auth()->user()->name }}</flux:heading>
-                                    <flux:text class="truncate">{{ auth()->user()->email }}</flux:text>
-                                </div>
-                            </div>
+                    @canany(['media.view', 'gallery.manage'])
+                        <div class="grid gap-1">
+                            <p class="app-nav-heading">{{ __('Media') }}</p>
+                            @can('media.view')
+                                <x-app.nav-item icon="photo" :href="route('admin.media.index')" :current="request()->routeIs('admin.media.*')">{{ __('Media library') }}</x-app.nav-item>
+                            @endcan
+                            @can('gallery.manage')
+                                <x-app.nav-item icon="rectangle-stack" :href="route('admin.gallery.index')" :current="request()->routeIs('admin.gallery.*')">{{ __('Gallery') }}</x-app.nav-item>
+                            @endcan
                         </div>
-                    </flux:menu.radio.group>
+                    @endcanany
 
-                    <flux:menu.separator />
+                    @can('content.manage')
+                        <div class="grid gap-1">
+                            <p class="app-nav-heading">{{ __('Content') }}</p>
+                            @foreach (App\Support\ContentTypes::all() as $type => $def)
+                                <x-app.nav-item :icon="['posts' => 'newspaper', 'projects' => 'briefcase', 'services' => 'wrench-screwdriver', 'testimonials' => 'chat-bubble-left-right'][$type] ?? 'document'" :href="route('admin.'.$type.'.index')" :current="request()->routeIs('admin.'.$type.'.*')">{{ __($def['label']) }}</x-app.nav-item>
+                            @endforeach
+                            @foreach (App\Models\Page::KEYS as $key => $label)
+                                <x-app.nav-item icon="document-text" :href="route('admin.pages.edit', $key)" :current="request()->is('admin/pages/'.$key)">{{ __($label) }}</x-app.nav-item>
+                            @endforeach
+                            @can('settings.manage')
+                                <x-app.nav-item icon="adjustments-horizontal" :href="route('admin.settings')" :current="request()->routeIs('admin.settings')">{{ __('Site settings') }}</x-app.nav-item>
+                            @endcan
+                        </div>
+                    @endcan
 
-                    <flux:menu.radio.group>
-                        <flux:menu.item :href="route('profile.edit')" icon="cog" wire:navigate>
-                            {{ __('Settings') }}
-                        </flux:menu.item>
-                    </flux:menu.radio.group>
+                    <div class="grid gap-1">
+                        <p class="app-nav-heading">{{ __('Account') }}</p>
+                        <x-app.nav-item icon="cog-6-tooth" :href="route('profile.edit')" :current="request()->routeIs('profile.edit', 'security.edit', 'appearance.edit')">{{ __('Settings') }}</x-app.nav-item>
+                        <x-app.nav-item icon="globe-alt" :href="route('home')">{{ __('Back to website') }}</x-app.nav-item>
+                    </div>
+                </nav>
 
-                    <flux:menu.separator />
-
-                    <form method="POST" action="{{ route('logout') }}" class="w-full">
+                {{-- Signed-in user --}}
+                <div class="flex items-center gap-3 rounded-2xl bg-white/[0.04] p-3 ring-1 ring-white/10">
+                    <a href="{{ route('profile.edit') }}" wire:navigate class="flex min-w-0 flex-1 items-center gap-3">
+                        <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-brand-700 font-display text-sm font-semibold text-white">{{ $user->initials() }}</span>
+                        <span class="min-w-0">
+                            <span class="block truncate font-display text-sm font-semibold text-white">{{ $user->name }}</span>
+                            <span class="block truncate text-xs text-night-400">{{ $roleLabel }}</span>
+                        </span>
+                    </a>
+                    <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <flux:menu.item
-                            as="button"
-                            type="submit"
-                            icon="arrow-right-start-on-rectangle"
-                            class="w-full cursor-pointer"
-                            data-test="logout-button"
-                        >
-                            {{ __('Log out') }}
-                        </flux:menu.item>
+                        <button type="submit" class="rounded-lg p-2 text-night-300 transition-colors hover:bg-white/10 hover:text-white" aria-label="{{ __('Log out') }}">
+                            <flux:icon.arrow-right-start-on-rectangle variant="outline" class="size-5" />
+                        </button>
                     </form>
-                </flux:menu>
-            </flux:dropdown>
-        </flux:header>
+                </div>
+            </div>
+        </flux:sidebar>
 
         {{ $slot }}
 

@@ -4,6 +4,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 require_once __DIR__.'/Support/images.php';
+require_once __DIR__.'/Support/bookings.php';
 
 /*
 |--------------------------------------------------------------------------

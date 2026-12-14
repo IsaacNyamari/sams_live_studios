@@ -19,6 +19,7 @@ class RolesAndPermissionsSeeder extends Seeder
         'gallery.publish',
         'content.manage',
         'settings.manage',
+        'bookings.manage',
     ];
 
     public const array ROLES = [

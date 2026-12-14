@@ -10,7 +10,7 @@
     @endif
 
     <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
-        <nav aria-label="{{ __('Breadcrumb') }}" class="text-sm text-zinc-500">
+        <nav aria-label="{{ __('Breadcrumb') }}" class="text-sm text-current/70">
             <a href="{{ route('gallery.index') }}" class="hover:underline">{{ __('Gallery') }}</a>
             <span aria-hidden="true" class="mx-1">/</span>
             <span aria-current="page">{{ $album->title }}</span>
@@ -19,14 +19,14 @@
         <header class="mt-4 max-w-3xl">
             <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">{{ $album->title }}</h1>
             @if ($album->description)
-                <p class="mt-3 whitespace-pre-line text-base text-zinc-600">{{ $album->description }}</p>
+                <p class="mt-3 whitespace-pre-line text-base text-current/80">{{ $album->description }}</p>
             @endif
         </header>
 
         @if ($images->isEmpty())
-            <div class="mt-12 rounded-2xl border border-dashed border-zinc-300 px-6 py-20 text-center">
+            <div class="mt-12 rounded-2xl border border-dashed border-current/25 px-6 py-20 text-center">
                 <p class="text-lg font-medium">{{ __('No photos in this album yet') }}</p>
-                <p class="mt-1 text-sm text-zinc-500">{{ __('Please check back soon.') }}</p>
+                <p class="mt-1 text-sm text-current/70">{{ __('Please check back soon.') }}</p>
                 <a href="{{ route('gallery.index') }}" class="mt-6 inline-block text-sm font-medium underline">{{ __('Browse all albums') }}</a>
             </div>
         @else
@@ -37,7 +37,7 @@
                         <figure>
                             <a href="{{ $image->media->is_animated ? $image->media->masterUrl() : $image->media->url('large') }}"
                                data-lightbox-index="{{ $loop->index }}"
-                               class="group block overflow-hidden rounded-xl bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
+                               class="group block overflow-hidden rounded-xl bg-current/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
                                aria-label="{{ __('Open photo :n of :total: :alt', ['n' => $images->firstItem() + $loop->index, 'total' => $images->total(), 'alt' => $image->media->altText()]) }}">
                                 <x-media.picture :media="$image->media" variant="thumb"
                                     sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw"
@@ -45,14 +45,14 @@
                                     img-class="h-auto w-full transition duration-300 motion-safe:group-hover:scale-[1.03] motion-safe:group-hover:opacity-95" />
                             </a>
                             @if ($image->displayCaption())
-                                <figcaption class="mt-1.5 px-0.5 text-xs text-zinc-600">{{ $image->displayCaption() }}</figcaption>
+                                <figcaption class="mt-1.5 px-0.5 text-xs text-current/80">{{ $image->displayCaption() }}</figcaption>
                             @endif
                         </figure>
                     </li>
                 @endforeach
             </ul>
 
-            <div class="mt-12">{{ $images->links() }}</div>
+            <div class="mt-12">{{ $images->links('gallery.pagination') }}</div>
 
             {{-- Lightbox --}}
             <div id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-label" hidden

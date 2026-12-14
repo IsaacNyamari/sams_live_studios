@@ -28,3 +28,6 @@ Artisan::command('user:grant-role {email} {role=admin}', function (string $email
 
 // Purge long-trashed media and orphaned files nightly.
 Schedule::command('media:prune')->dailyAt('03:15')->withoutOverlapping();
+
+// Pick up bookings moved or deleted directly in Google Calendar.
+Schedule::command('bookings:pull-google')->everyFiveMinutes()->withoutOverlapping();

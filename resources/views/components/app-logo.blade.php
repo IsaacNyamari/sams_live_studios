@@ -2,16 +2,11 @@
     'sidebar' => false,
 ])
 
-@if($sidebar)
-    <flux:sidebar.brand :name="config('app.name', 'Laravel')" {{ $attributes }}>
-        <x-slot name="logo" class="flex aspect-square size-8 items-center justify-center rounded-md bg-accent-content text-accent-foreground">
-            <x-app-logo-icon class="size-5 fill-current text-white dark:text-black" />
-        </x-slot>
-    </flux:sidebar.brand>
-@else
-    <flux:brand :name="config('app.name', 'Laravel')" {{ $attributes }}>
-        <x-slot name="logo" class="flex aspect-square size-8 items-center justify-center rounded-md bg-accent-content text-accent-foreground">
-            <x-app-logo-icon class="size-5 fill-current text-white dark:text-black" />
-        </x-slot>
-    </flux:brand>
-@endif
+{{-- The studio's logo, drawn exactly as in the public site's header. --}}
+<a {{ $attributes->class(['flex items-center gap-3', 'px-1 py-1' => $sidebar]) }}>
+    <img src="{{ asset('images/site/logo-mark.png') }}" alt="" width="40" height="41" class="size-9 shrink-0">
+    <span class="font-display leading-none text-zinc-900 dark:text-white">
+        <span class="block text-[0.85rem] font-semibold tracking-wide whitespace-nowrap uppercase">Sam's <span class="text-brand-500">Live</span> Studios</span>
+        <span class="mt-1 block text-[0.55rem] tracking-[0.1em] whitespace-nowrap text-zinc-500 uppercase dark:text-night-300">Bringing every moment to live</span>
+    </span>
+</a>

@@ -177,3 +177,66 @@ select:focus[data-flux-control] {
 [x-cloak] {
     display: none !important;
 }
+
+/* ---------------------------------------------------------------------------
+ | Signed-in area (dashboard, bookings, admin): the public site's look.
+ | Flux draws its dark UI from the zinc scale, so re-point that scale at the
+ | night-navy palette and use the logo red as the accent.
+ * ------------------------------------------------------------------------- */
+.app-shell {
+    --color-zinc-50: #f3f5f9;
+    --color-zinc-100: #e3e8f1;
+    --color-zinc-200: #cad5e6;
+    --color-zinc-300: #a3abc0;
+    --color-zinc-400: #8a93ad;
+    --color-zinc-500: #5d6784;
+    --color-zinc-600: #26304b;
+    --color-zinc-700: #1a233c;
+    --color-zinc-800: #0a1021;
+    --color-zinc-900: #070b18;
+    --color-zinc-950: #04060f;
+
+    --color-accent: var(--color-brand-500);
+    --color-accent-content: var(--color-brand-400);
+    --color-accent-foreground: var(--color-white);
+
+    font-family: var(--font-body);
+}
+
+.app-shell [data-flux-heading],
+.app-shell [data-flux-sidebar-brand],
+.app-shell [data-flux-sidebar-group] > div:first-child {
+    font-family: var(--font-display);
+}
+
+/* Signed-in shell: soft light canvas (night-navy in dark mode), floating cards and pills. */
+body.app-shell {
+    background:
+        radial-gradient(55rem 35rem at 85% -10%, rgb(240 36 30 / 0.06), transparent 70%),
+        radial-gradient(45rem 35rem at 10% 110%, rgb(23 32 56 / 0.07), transparent 70%),
+        #eef2f7;
+    background-attachment: fixed;
+}
+
+.dark body.app-shell {
+    background:
+        radial-gradient(55rem 35rem at 85% -10%, rgb(240 36 30 / 0.08), transparent 70%),
+        #04060f;
+    background-attachment: fixed;
+}
+
+@layer components {
+    .app-card {
+        @apply rounded-3xl bg-white p-6 shadow-sm ring-1 ring-night-950/5 sm:p-7 dark:bg-night-900 dark:ring-white/10;
+    }
+
+    .app-pill {
+        @apply inline-flex h-11 items-center gap-2 rounded-2xl bg-white text-sm text-night-700 shadow-sm ring-1 ring-night-950/5 transition-colors hover:text-night-950 dark:bg-night-900 dark:text-night-200 dark:ring-white/10 dark:hover:text-white;
+    }
+}
+
+@layer components {
+    .app-nav-heading {
+        @apply px-2 pb-1.5 font-display text-[0.65rem] font-semibold tracking-[0.2em] text-night-400 uppercase;
+    }
+}
