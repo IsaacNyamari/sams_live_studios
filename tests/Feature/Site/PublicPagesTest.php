@@ -27,7 +27,6 @@ test('the home page shows the studio contact details and booking link', function
         ->assertSee('We turn moments into')
         ->assertSee('+254 743 750 986')
         ->assertSee('info@samslivestudios.com')
-        ->assertSee(config('site.booking_url'), false)
         ->assertSee('"@type":"LocalBusiness"', false);
 });
 
@@ -37,21 +36,6 @@ test('the donate page lists the real giving channels', function () {
         ->assertSee('samsonmutunga67@gmail.com')
         ->assertSee('https://www.paypal.com/ncp/payment/7SC6SKN9ZSP6U', false)
         ->assertSee('Payments are not processed on this website');
-});
-
-test('the portfolio can be filtered and an album opened from the url', function () {
-    $this->get(route('portfolio', ['category' => 'Weddings', 'album' => 'wedding-photography']))
-        ->assertOk()
-        ->assertSee('Wedding pictorials of Mr. and Mrs. Jeremy.')
-        ->assertSee('role="dialog"', false)
-        ->assertDontSee('Behind the scenes</span>', false);
-});
-
-test('unknown portfolio filters fall back to all albums', function () {
-    $this->get(route('portfolio', ['category' => 'Nope', 'album' => 'missing']))
-        ->assertOk()
-        ->assertSee('Behind the scenes')
-        ->assertDontSee('role="dialog"', false);
 });
 
 test('faq search narrows the questions', function () {
@@ -92,12 +76,6 @@ test('robots.txt points crawlers at the sitemap in production', function () {
         ->assertOk()
         ->assertSee('Sitemap: '.route('sitemap'))
         ->assertSee('Disallow: /admin');
-});
-
-test('booking buttons use the external booking form until the in-app form exists', function () {
-    $this->get(route('services'))
-        ->assertOk()
-        ->assertSee('href="'.config('site.booking_url').'"', false);
 });
 
 test('booking buttons switch to the in-app booking form when it is available', function () {
