@@ -46,9 +46,9 @@
                         </li>
                     @endforeach
                     @if ($heading === 'Resources' && Route::has('bookings.mine'))
-                        @auth
+                        @if (auth()->user()?->cannot('bookings.manage') ?? false)
                             <li><a href="{{ route('bookings.mine') }}" wire:navigate class="hover:text-white">My bookings</a></li>
-                        @endauth
+                        @endif
                     @endif
                 </ul>
             </div>

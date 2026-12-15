@@ -67,9 +67,9 @@
 
         <div class="flex items-center gap-2">
             @if (Route::has('bookings.mine'))
-                @auth
+                @if (auth()->user()?->cannot('bookings.manage') ?? false)
                     <a href="{{ route('bookings.mine') }}" wire:navigate wire:current="!text-white" class="hidden px-3 py-2 font-display text-sm font-medium whitespace-nowrap text-night-300 hover:text-white xl:inline-flex">My bookings</a>
-                @endauth
+                @endif
             @endif
             <a href="{{ route('donate') }}" wire:navigate wire:current="!text-white" class="hidden px-3 py-2 font-display text-sm font-medium whitespace-nowrap text-night-300 hover:text-white xl:inline-flex">
                 Support us
@@ -125,14 +125,14 @@
                     </a>
                 </li>
                 @if (Route::has('bookings.mine'))
-                    @auth
+                    @if (auth()->user()?->cannot('bookings.manage') ?? false)
                         <li>
                             <a href="{{ route('bookings.mine') }}" wire:navigate class="flex items-baseline gap-4 py-4 font-display text-2xl font-semibold text-night-200">
                                 <span class="w-6 text-xs font-medium text-night-400 tabular-nums">{{ str_pad(count($nav) + 2, 2, '0', STR_PAD_LEFT) }}</span>
                                 My bookings
                             </a>
                         </li>
-                    @endauth
+                    @endif
                 @endif
             </ul>
 

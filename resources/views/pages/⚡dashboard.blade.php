@@ -31,7 +31,9 @@ new #[Title('Dashboard')] class extends Component {
         :description="auth()->user()->can('bookings.manage') ? __('Every session booked with the studio, in one calendar.') : __('Your sessions with Sam\'s Live Studios, all in one place.')"
     >
         <x-slot:actions>
-            <flux:button :href="route('bookings.mine')" wire:navigate>{{ __('My bookings') }}</flux:button>
+            @cannot('bookings.manage')
+                <flux:button :href="route('bookings.mine')" wire:navigate>{{ __('My bookings') }}</flux:button>
+            @endcannot
             <flux:button variant="primary" icon="plus" :href="route('bookings.create')">{{ __('Book a session') }}</flux:button>
         </x-slot:actions>
     </x-app.page-header>

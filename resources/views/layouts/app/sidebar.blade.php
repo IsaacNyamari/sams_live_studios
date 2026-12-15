@@ -31,7 +31,9 @@
                     <div class="grid gap-1">
                         <p class="app-nav-heading">{{ __('Studio') }}</p>
                         <x-app.nav-item icon="squares-2x2" :href="route('dashboard')" :current="request()->routeIs('dashboard')">{{ __('Dashboard') }}</x-app.nav-item>
-                        <x-app.nav-item icon="calendar-days" :href="route('bookings.mine')" :current="request()->routeIs('bookings.mine')">{{ __('My bookings') }}</x-app.nav-item>
+                        @cannot('bookings.manage')
+                            <x-app.nav-item icon="calendar-days" :href="route('bookings.mine')" :current="request()->routeIs('bookings.mine')">{{ __('My bookings') }}</x-app.nav-item>
+                        @endcannot
                     </div>
 
                     @canany(['media.view', 'gallery.manage'])

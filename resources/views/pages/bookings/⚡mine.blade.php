@@ -15,6 +15,13 @@ use Livewire\Component;
 new #[Title('My bookings')] class extends Component {
     public function mount(BookingManager $bookings): void
     {
+        // Staff manage every booking from the dashboard calendar instead.
+        if (auth()->user()->can('bookings.manage')) {
+            $this->redirectRoute('dashboard', navigate: true);
+
+            return;
+        }
+
         $bookings->claimFor(auth()->user());
     }
 
