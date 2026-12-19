@@ -161,14 +161,14 @@ new #[Title('Gallery')] class extends Component {
                 <div class="flex shrink-0 items-center gap-1" wire:sort:ignore>
                     @if ($showTrashed)
                         <flux:button size="sm" icon="arrow-uturn-left" wire:click="restore({{ $album->id }})">{{ __('Restore') }}</flux:button>
-                        <flux:button size="sm" variant="danger" wire:click="destroy({{ $album->id }})" wire:confirm="{{ __('Delete this album permanently? Its images stay in the media library.') }}">{{ __('Delete') }}</flux:button>
+                        <flux:button size="sm" variant="danger" x-on:click="askConfirm({ title: '{{ __('Delete this album permanently?') }}', body: '{{ __('Its images stay in the media library.') }}', confirm: '{{ __('Delete') }}', run: () => $wire.destroy({{ $album->id }}) })">{{ __('Delete') }}</flux:button>
                     @else
                         @can('gallery.publish')
                             <flux:button size="sm" variant="ghost" wire:click="togglePublish({{ $album->id }})">{{ $album->is_published ? __('Unpublish') : __('Publish') }}</flux:button>
                         @endcan
                         <flux:button size="sm" variant="ghost" icon="eye" :href="route('gallery.show', $album->slug)" target="_blank" :aria-label="__('Preview')" />
                         <flux:button size="sm" icon="pencil-square" :href="route('admin.gallery.albums.edit', $album->id)" wire:navigate>{{ __('Edit') }}</flux:button>
-                        <flux:button size="sm" variant="ghost" icon="trash" wire:click="delete({{ $album->id }})" wire:confirm="{{ __('Move this album to trash?') }}" :aria-label="__('Delete')" />
+                        <flux:button size="sm" variant="ghost" icon="trash" x-on:click="askConfirm({ title: '{{ __('Move this album to trash?') }}', confirm: '{{ __('Move to trash') }}', run: () => $wire.delete({{ $album->id }}) })" :aria-label="__('Delete')" />
                     @endif
                 </div>
             </li>

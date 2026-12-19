@@ -393,7 +393,7 @@ new #[Title('Edit album')] class extends Component {
                         @if ($this->otherAlbums->isNotEmpty())
                             <flux:modal.trigger name="move-images"><flux:button size="xs">{{ __('Move to album…') }}</flux:button></flux:modal.trigger>
                         @endif
-                        <flux:button size="xs" variant="danger" wire:click="bulkRemove" wire:confirm="{{ __('Remove the selected images from this album? They stay in the media library.') }}">{{ __('Remove') }}</flux:button>
+                        <flux:button size="xs" variant="danger" x-on:click="askConfirm({ title: '{{ __('Remove the selected images?') }}', body: '{{ __('They leave this album and stay in the media library.') }}', confirm: '{{ __('Remove') }}', run: () => $wire.bulkRemove() })">{{ __('Remove') }}</flux:button>
                     @endif
                 </div>
             @endif

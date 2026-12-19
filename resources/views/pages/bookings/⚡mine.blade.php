@@ -88,8 +88,7 @@ new #[Title('My bookings')] class extends Component {
                                 @endif
                             </div>
                             @if ($booking->cancellableByCustomer())
-                                <flux:button size="sm" variant="ghost" wire:click="withdraw({{ $booking->id }})"
-                                    wire:confirm="{{ __('Withdraw this booking request?') }}">{{ __('Withdraw request') }}</flux:button>
+                                <flux:button size="sm" variant="ghost" x-on:click="askConfirm({ title: '{{ __('Withdraw this booking request?') }}', confirm: '{{ __('Withdraw request') }}', run: () => $wire.withdraw({{ $booking->id }}) })">{{ __('Withdraw request') }}</flux:button>
                             @elseif ($group === 'upcoming' && $booking->status === App\Enums\BookingStatus::Confirmed)
                                 <flux:text class="text-sm">{{ __('Need to change it? Call :phone.', ['phone' => config('site.contact.phones')[0] ?? '']) }}</flux:text>
                             @endif
