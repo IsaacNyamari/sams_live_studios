@@ -78,7 +78,16 @@ TMP_GLIMPSE="$GLIMPSE_DIR/$PLAY.tmp.mp4"
 FINAL_GLIMPSE="$GLIMPSE_DIR/$PLAY.mp4"
 
 mkdir -p "$HLS_DIR" "$GLIMPSE_DIR"
-rm -f "$HLS_DIR/$PLAY.m3u8" "$HLS_DIR/$PLAY"-*.ts "$TMP_GLIMPSE"
+rm -f "$HLS_DIR/$PLAY.m3u8" "$HLS_DIR/$PLAY-low.m3u8" "$HLS_DIR/$PLAY-master.m3u8" "$HLS_DIR/$PLAY"-*.ts "$TMP_GLIMPSE"
+
+# Master playlist: the player picks the full or the low copy to match the viewer's connection.
+cat > "$HLS_DIR/$PLAY-master.m3u8" <<MASTER
+#EXTM3U
+#EXT-X-STREAM-INF:BANDWIDTH=3000000
+$PLAY.m3u8
+#EXT-X-STREAM-INF:BANDWIDTH=800000,RESOLUTION=640x360
+$PLAY-low.m3u8
+MASTER
 
 # One ffmpeg reads the ingest once and writes two outputs:
 #  1. HLS (stream copy, no re-encode) for the live page, a rolling window only.
@@ -87,20 +96,44 @@ ffmpeg -hide_banner -nostdin -loglevel warning \
     -i "rtmp://127.0.0.1:1935/live/$NAME" \
     -map 0:v:0 -map '0:a:0?' -c copy \
         -f hls -hls_time 4 -hls_list_size 6 -hls_flags delete_segments+omit_endlist \
+        -max_muxing_queue_size 512 \
         -hls_segment_filename "$HLS_DIR/$PLAY-%05d.ts" "$HLS_DIR/$PLAY.m3u8" \
+    -map 0:v:0 -map '0:a:0?' \
+        -vf scale=-2:360 -c:v libx264 -preset veryfast -tune zerolatency \
+        -b:v 700k -maxrate 800k -bufsize 1400k -g 120 -keyint_min 120 -sc_threshold 0 \
+        -c:a aac -b:a 64k -ac 2 -max_muxing_queue_size 512 \
+        -f hls -hls_time 4 -hls_list_size 6 -hls_flags delete_segments+omit_endlist \
+        -hls_segment_filename "$HLS_DIR/$PLAY-low-%05d.ts" "$HLS_DIR/$PLAY-low.m3u8" \
     -map 0:v:0 -map '0:a:0?' -t "$GLIMPSE_SECONDS" \
         -c:v libx264 -preset veryfast -b:v 1200k -maxrate 1400k -bufsize 2400k \
         -vf scale=-2:480 -g 60 -c:a aac -b:a 96k -movflags +faststart -f mp4 "$TMP_GLIMPSE" &
 FF=$!
+
+# Memory guard: a stalled upload once let ffmpeg grow past 3 GB and the kernel killed
+# nginx along with it. Stop ffmpeg cleanly above the limit so the server keeps running.
+MAX_RSS_KB=1572864
+(
+    while kill -0 "$FF" 2>/dev/null; do
+        rss=$(awk '/^VmRSS/ {print $2}' "/proc/$FF/status" 2>/dev/null || echo 0)
+        if [ "${rss:-0}" -gt "$MAX_RSS_KB" ]; then
+            echo "humsols-live-relay: ffmpeg used ${rss} kB, stopping it" >&2
+            kill -INT "$FF" 2>/dev/null
+            break
+        fi
+        sleep 2
+    done
+) &
+WATCH=$!
 
 # nginx sends TERM when the publisher disconnects: let ffmpeg finish the files cleanly.
 trap 'kill -INT "$FF" 2>/dev/null' TERM INT HUP
 wait "$FF" || true
 wait "$FF" 2>/dev/null || true
 trap - TERM INT HUP
+kill "$WATCH" 2>/dev/null || true
 
 # The live playlist is only useful while the stream runs.
-rm -f "$HLS_DIR/$PLAY.m3u8" "$HLS_DIR/$PLAY"-*.ts
+rm -f "$HLS_DIR/$PLAY.m3u8" "$HLS_DIR/$PLAY-low.m3u8" "$HLS_DIR/$PLAY-master.m3u8" "$HLS_DIR/$PLAY"-*.ts
 
 if [ -s "$TMP_GLIMPSE" ]; then
     mv -f "$TMP_GLIMPSE" "$FINAL_GLIMPSE"
