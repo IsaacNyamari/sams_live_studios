@@ -89,48 +89,78 @@ $PLAY.m3u8
 $PLAY-low.m3u8
 MASTER
 
-# One ffmpeg reads the ingest once and writes two outputs:
-#  1. HLS (stream copy, no re-encode) for the live page, a rolling window only.
-#  2. The first 60 seconds at 480p and about 1.2 Mbps: the glimpse.
-ffmpeg -hide_banner -nostdin -loglevel warning \
-    -i "rtmp://127.0.0.1:1935/live/$NAME" \
-    -map 0:v:0 -map '0:a:0?' -c copy \
-        -f hls -hls_time 4 -hls_list_size 6 -hls_flags delete_segments+omit_endlist \
-        -max_muxing_queue_size 512 \
-        -hls_segment_filename "$HLS_DIR/$PLAY-%05d.ts" "$HLS_DIR/$PLAY.m3u8" \
-    -map 0:v:0 -map '0:a:0?' \
-        -vf scale=-2:240 -c:v libx264 -preset veryfast -tune zerolatency \
-        -b:v 250k -maxrate 300k -bufsize 500k -g 120 -keyint_min 120 -sc_threshold 0 \
-        -c:a aac -b:a 32k -ac 2 -max_muxing_queue_size 512 \
-        -f hls -hls_time 4 -hls_list_size 6 -hls_flags delete_segments+omit_endlist \
-        -hls_segment_filename "$HLS_DIR/$PLAY-low-%05d.ts" "$HLS_DIR/$PLAY-low.m3u8" \
-    -map 0:v:0 -map '0:a:0?' -t "$GLIMPSE_SECONDS" \
-        -c:v libx264 -preset veryfast -b:v 1200k -maxrate 1400k -bufsize 2400k \
-        -vf scale=-2:480 -g 60 -c:a aac -b:a 96k -movflags +faststart -f mp4 "$TMP_GLIMPSE" &
-FF=$!
-
-# Memory guard: a stalled upload once let ffmpeg grow past 3 GB and the kernel killed
-# nginx along with it. Stop ffmpeg cleanly above the limit so the server keeps running.
+# One ffmpeg reads the ingest and writes three outputs:
+#  1. HLS copy (no re-encode): the full-quality viewer copy, a rolling window only.
+#  2. HLS 240p at 250 kbps: the low copy for slow connections.
+#  3. The first 60 seconds at 480p: the glimpse.
+# If the ingest stalls (no new low-quality segment for STALL_SECONDS), ffmpeg is restarted.
+# The memory guard stops ffmpeg cleanly above MAX_RSS_KB so the server keeps running.
+STALL_SECONDS=20
 MAX_RSS_KB=1572864
-(
-    while kill -0 "$FF" 2>/dev/null; do
+MAX_ATTEMPTS=5
+STOP=0
+FF=0
+trap 'STOP=1; kill -INT "$FF" 2>/dev/null' TERM INT HUP
+
+newest_segment_time() {
+    local f
+    f=$(ls -t "$HLS_DIR/$PLAY-low-"*.ts 2>/dev/null | head -1)
+    if [ -n "$f" ]; then stat -c %Y "$f"; else echo 0; fi
+}
+
+attempt=0
+while [ "$STOP" -eq 0 ] && [ "$attempt" -lt "$MAX_ATTEMPTS" ]; do
+    attempt=$((attempt + 1))
+    rm -f "$HLS_DIR/$PLAY-"*.ts
+    echo "humsols-live-relay: starting ffmpeg (attempt $attempt)" >&2
+
+    ffmpeg -y -hide_banner -nostdin -loglevel warning \
+        -i "rtmp://127.0.0.1:1935/live/$NAME" \
+        -map 0:v:0 -map '0:a:0?' -c copy \
+            -f hls -hls_time 4 -hls_list_size 6 -hls_flags delete_segments+omit_endlist \
+            -max_muxing_queue_size 512 \
+            -hls_segment_filename "$HLS_DIR/$PLAY-%05d.ts" "$HLS_DIR/$PLAY.m3u8" \
+        -map 0:v:0 -map '0:a:0?' \
+            -vf scale=-2:240 -c:v libx264 -preset veryfast -tune zerolatency \
+            -b:v 250k -maxrate 300k -bufsize 500k -g 120 -keyint_min 120 -sc_threshold 0 \
+            -c:a aac -b:a 32k -ac 2 -max_muxing_queue_size 512 \
+            -f hls -hls_time 4 -hls_list_size 6 -hls_flags delete_segments+omit_endlist \
+            -hls_segment_filename "$HLS_DIR/$PLAY-low-%05d.ts" "$HLS_DIR/$PLAY-low.m3u8" \
+        -map 0:v:0 -map '0:a:0?' -t "$GLIMPSE_SECONDS" \
+            -c:v libx264 -preset veryfast -b:v 1200k -maxrate 1400k -bufsize 2400k \
+            -vf scale=-2:480 -g 60 -c:a aac -b:a 96k -movflags +faststart -f mp4 "$TMP_GLIMPSE" &
+    FF=$!
+
+    started=$(date +%s)
+    stalled=0
+    while kill -0 "$FF" 2>/dev/null && [ "$STOP" -eq 0 ]; do
+        sleep 2
+        now=$(date +%s)
+
         rss=$(awk '/^VmRSS/ {print $2}' "/proc/$FF/status" 2>/dev/null || echo 0)
         if [ "${rss:-0}" -gt "$MAX_RSS_KB" ]; then
             echo "humsols-live-relay: ffmpeg used ${rss} kB, stopping it" >&2
             kill -INT "$FF" 2>/dev/null
             break
         fi
-        sleep 2
-    done
-) &
-WATCH=$!
 
-# nginx sends TERM when the publisher disconnects: let ffmpeg finish the files cleanly.
-trap 'kill -INT "$FF" 2>/dev/null' TERM INT HUP
-wait "$FF" || true
-wait "$FF" 2>/dev/null || true
+        last=$(newest_segment_time)
+        ref=$started
+        if [ "${last:-0}" -gt "$started" ]; then ref=$last; fi
+        if [ $((now - ref)) -gt "$STALL_SECONDS" ]; then
+            echo "humsols-live-relay: no new segments for ${STALL_SECONDS}s, restarting ffmpeg" >&2
+            stalled=1
+            kill -INT "$FF" 2>/dev/null
+            sleep 3
+            kill -KILL "$FF" 2>/dev/null
+            break
+        fi
+    done
+
+    wait "$FF" 2>/dev/null || true
+    if [ "$stalled" -eq 0 ]; then break; fi
+done
 trap - TERM INT HUP
-kill "$WATCH" 2>/dev/null || true
 
 # The live playlist is only useful while the stream runs.
 rm -f "$HLS_DIR/$PLAY.m3u8" "$HLS_DIR/$PLAY-low.m3u8" "$HLS_DIR/$PLAY-master.m3u8" "$HLS_DIR/$PLAY"-*.ts
