@@ -20,6 +20,7 @@ class RolesAndPermissionsSeeder extends Seeder
         'content.manage',
         'settings.manage',
         'bookings.manage',
+        'livestream.manage',
     ];
 
     public const array ROLES = [

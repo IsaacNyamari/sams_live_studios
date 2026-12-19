@@ -34,6 +34,9 @@
                         @cannot('bookings.manage')
                             <x-app.nav-item icon="calendar-days" :href="route('bookings.mine')" :current="request()->routeIs('bookings.mine')">{{ __('My bookings') }}</x-app.nav-item>
                         @endcannot
+                        @can('livestream.manage')
+                            <x-app.nav-item icon="video-camera" :href="route('admin.livestream.index')" :current="request()->routeIs('admin.livestream.*')">{{ __('Livestream') }}</x-app.nav-item>
+                        @endcan
                     </div>
 
                     @canany(['media.view', 'gallery.manage'])

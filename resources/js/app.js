@@ -2,3 +2,5 @@
 document.addEventListener('livewire:navigating', () => {
     document.documentElement.classList.remove('overflow-hidden');
 });
+
+import './livestream-viewer.js';

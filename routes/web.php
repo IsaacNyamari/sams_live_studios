@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 
 require __DIR__.'/site.php';
 require __DIR__.'/bookings.php';
+require __DIR__.'/livestream.php';
 
 Route::get('gallery', [GalleryController::class, 'index'])->name('gallery.index');
 Route::get('gallery/{slug}', [GalleryController::class, 'show'])->name('gallery.show');
