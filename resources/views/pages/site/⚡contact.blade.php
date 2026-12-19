@@ -4,7 +4,6 @@ use App\Mail\ContactMessageReceived;
 use App\Models\ContactMessage;
 use Flux\Flux;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
@@ -82,17 +81,6 @@ new #[Layout('layouts::site')] class extends Component
 
             return;
         }
-
-        $key = 'contact-form:'.request()->ip();
-
-        if (RateLimiter::tooManyAttempts($key, 3)) {
-            $minutes = (int) ceil(RateLimiter::availableIn($key) / 60);
-            $this->addError('form', "You've sent several messages already. Please try again in {$minutes} minute(s), or call us directly.");
-
-            return;
-        }
-
-        RateLimiter::hit($key, 600);
 
         $contactMessage = ContactMessage::create([
             ...$validated,
