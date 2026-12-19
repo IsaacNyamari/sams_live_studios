@@ -139,13 +139,7 @@ class LivestreamController extends Controller
         $broadcast = $this->broadcastForKey((string) $request->input('name'));
         abort_if($broadcast === null, 403);
 
-        $broadcast->update([
-            'status' => BroadcastStatus::Ended,
-            'ended_at' => now(),
-        ]);
-
-        // Viewer comments are live data; they are not kept once the broadcast ends.
-        $broadcast->comments()->delete();
+        $broadcast->markEnded();
 
         return response('ok');
     }

@@ -2,6 +2,7 @@
 
 use App\Enums\BroadcastStatus;
 use App\Models\LiveBroadcast;
+use App\Services\Livestream\MediaServer;
 use Flux\Flux;
 use Illuminate\Database\Eloquent\Collection;
 use Livewire\Attributes\Computed;
@@ -105,6 +106,29 @@ new #[Title('Livestream')] class extends Component {
         unset($this->current);
 
         Flux::toast(variant: 'success', text: __('New stream key created. Update OBS or vMix before going live.'));
+    }
+
+    public function endStream(): void
+    {
+        $this->authorize('livestream.manage');
+
+        $broadcast = $this->current;
+        if (! $broadcast || ! $broadcast->isLive()) {
+            Flux::toast(variant: 'danger', text: __('There is no live broadcast to end.'));
+
+            return;
+        }
+
+        if (! app(MediaServer::class)->dropPublisher($broadcast)) {
+            Flux::toast(variant: 'danger', text: __('Could not reach the media server, so the stream is still running. Stop it in OBS or vMix, then try again.'));
+
+            return;
+        }
+
+        $broadcast->markEnded();
+        unset($this->current, $this->comments);
+
+        Flux::toast(variant: 'success', text: __('Stream ended. Its glimpse and YouTube link will show on the live page shortly.'));
     }
 
     public function discardIdle(): void
@@ -218,7 +242,9 @@ new #[Title('Livestream')] class extends Component {
                 </div>
                 <div class="flex flex-wrap gap-2">
                     <flux:button size="sm" icon="pencil-square" wire:click="startEdit({{ $broadcast->id }})">{{ __('Edit') }}</flux:button>
-                    @if (! $broadcast->isLive())
+                    @if ($broadcast->isLive())
+                        <flux:button size="sm" variant="danger" icon="stop" wire:click="endStream" wire:confirm="{{ __('End the stream now? Viewers will be taken off air and the glimpse will be saved.') }}">{{ __('End stream') }}</flux:button>
+                    @else
                         <flux:button size="sm" variant="ghost" icon="trash" wire:click="discardIdle" wire:confirm="{{ __('Remove this broadcast? Its stream key will stop working.') }}">{{ __('Remove') }}</flux:button>
                     @endif
                 </div>

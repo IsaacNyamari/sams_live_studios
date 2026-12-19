@@ -5,6 +5,7 @@ use App\Models\LiveBroadcast;
 use App\Models\LiveComment;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
+use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -167,4 +168,29 @@ test('a key cannot be changed while the stream is on air', function () {
     Livewire::actingAs($admin)->test('pages::admin.livestream.index')->call('regenerateKey');
 
     expect($broadcast->fresh()->stream_key)->toBe($key);
+});
+
+test('ending the stream drops the publisher and marks the broadcast ended', function () {
+    Http::fake(['media.test/control/drop/publisher*' => Http::response('<status>ok</status>', 200)]);
+    $admin = User::factory()->create()->assignRole('admin');
+    $broadcast = LiveBroadcast::factory()->live()->create();
+    LiveComment::factory()->create(['live_broadcast_id' => $broadcast->id]);
+
+    Livewire::actingAs($admin)->test('pages::admin.livestream.index')->call('endStream');
+
+    Http::assertSent(fn ($request) => $request->hasHeader('X-Livestream-Token', 'test-token')
+        && str_contains($request->url(), '/control/drop/publisher')
+        && ! str_contains($request->url(), 'test-token'));
+    expect($broadcast->fresh()->hasEnded())->toBeTrue()
+        ->and($broadcast->comments()->count())->toBe(0);
+});
+
+test('a stream stays on air when the media server cannot drop it', function () {
+    Http::fake(['media.test/control/drop/publisher*' => Http::response('forbidden', 403)]);
+    $admin = User::factory()->create()->assignRole('admin');
+    $broadcast = LiveBroadcast::factory()->live()->create();
+
+    Livewire::actingAs($admin)->test('pages::admin.livestream.index')->call('endStream');
+
+    expect($broadcast->fresh()->isLive())->toBeTrue();
 });

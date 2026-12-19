@@ -217,9 +217,16 @@ server {
         add_header Cache-Control "public, max-age=86400" always;
     }
 
+    # Lets the app end a stream: disconnects the publisher. Needs the shared token in a header.
+    location /control/ {
+        if (\$http_x_livestream_token != "$HOOK_TOKEN") { return 403; }
+        rtmp_control all;
+    }
+
     location / { return 404; }
 }
 MEDIA
+chmod 640 "$MEDIA_SITE"
 nginx -t
 systemctl reload nginx
 

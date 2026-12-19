@@ -85,6 +85,18 @@ class LiveBroadcast extends Model
         return $this->status === BroadcastStatus::Ended;
     }
 
+    /** Marks the broadcast as finished and drops its live viewer comments. */
+    public function markEnded(): void
+    {
+        $this->update([
+            'status' => BroadcastStatus::Ended,
+            'ended_at' => now(),
+        ]);
+
+        // Viewer comments are live data; they are not kept once the broadcast ends.
+        $this->comments()->delete();
+    }
+
     /** HLS playlist for the live page. Only served while on air. */
     public function playbackUrl(): ?string
     {
