@@ -3,6 +3,7 @@
 namespace App\Services\Livestream;
 
 use App\Models\LiveBroadcast;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 
 /**
@@ -24,12 +25,18 @@ final class MediaServer
             return false;
         }
 
-        $response = Http::timeout(8)
-            ->withHeaders(['X-Livestream-Token' => $token])
-            ->get(rtrim((string) config('livestream.media_url'), '/').'/control/drop/publisher', [
-                'app' => 'live',
-                'name' => $broadcast->stream_key,
-            ]);
+        try {
+            $response = Http::timeout(8)
+                ->withHeaders(['X-Livestream-Token' => $token])
+                ->get(rtrim((string) config('livestream.media_url'), '/').'/control/drop/publisher', [
+                    'app' => 'live',
+                    'name' => $broadcast->stream_key,
+                ]);
+        } catch (ConnectionException $exception) {
+            report($exception);
+
+            return false;
+        }
 
         return $response->successful();
     }
