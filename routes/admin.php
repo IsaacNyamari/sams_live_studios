@@ -29,6 +29,9 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
     Route::livewire('pages/{key}', 'pages::admin.page-edit')
         ->whereIn('key', array_keys(Page::KEYS))->middleware('can:content.manage')->name('pages.edit');
 
+    Route::livewire('livestream', 'pages::admin.livestream.index')
+        ->middleware('can:livestream.manage')->name('livestream.index');
+
     Route::livewire('settings', 'pages::admin.site-settings')
         ->middleware('can:settings.manage')->name('settings');
 });
