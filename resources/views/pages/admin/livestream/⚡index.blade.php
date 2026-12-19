@@ -243,9 +243,9 @@ new #[Title('Livestream')] class extends Component {
                 <div class="flex flex-wrap gap-2">
                     <flux:button size="sm" icon="pencil-square" wire:click="startEdit({{ $broadcast->id }})">{{ __('Edit') }}</flux:button>
                     @if ($broadcast->isLive())
-                        <flux:button size="sm" variant="danger" icon="stop" wire:click="endStream" wire:confirm="{{ __('End the stream now? Viewers will be taken off air and the glimpse will be saved.') }}">{{ __('End stream') }}</flux:button>
+                        <flux:button size="sm" variant="danger" icon="stop" x-on:click="askConfirm({ title: '{{ __('End the stream now?') }}', body: '{{ __('Viewers will be taken off air and the glimpse will be saved.') }}', confirm: '{{ __('End stream') }}', run: () => $wire.endStream() })">{{ __('End stream') }}</flux:button>
                     @else
-                        <flux:button size="sm" variant="ghost" icon="trash" wire:click="discardIdle" wire:confirm="{{ __('Remove this broadcast? Its stream key will stop working.') }}">{{ __('Remove') }}</flux:button>
+                        <flux:button size="sm" variant="ghost" icon="trash" x-on:click="askConfirm({ title: '{{ __('Remove this broadcast?') }}', body: '{{ __('Its stream key will stop working.') }}', confirm: '{{ __('Remove') }}', run: () => $wire.discardIdle() })">{{ __('Remove') }}</flux:button>
                     @endif
                 </div>
             </div>
@@ -278,7 +278,7 @@ new #[Title('Livestream')] class extends Component {
                         </div>
                         <p class="text-sm text-night-600 dark:text-night-300">{{ __('Keep the key private. Anyone with it can publish to this broadcast.') }}</p>
                         @unless ($broadcast->isLive())
-                            <button type="button" wire:click="regenerateKey" wire:confirm="{{ __('Create a new key? The old key will stop working.') }}" class="link-arrow text-sm">{{ __('Generate a new key') }}</button>
+                            <button type="button" x-on:click="askConfirm({ title: '{{ __('Create a new key?') }}', body: '{{ __('The old key will stop working.') }}', confirm: '{{ __('Create key') }}', run: () => $wire.regenerateKey() })" class="link-arrow text-sm">{{ __('Generate a new key') }}</button>
                         @endunless
                     </div>
 
@@ -331,7 +331,7 @@ new #[Title('Livestream')] class extends Component {
                             </p>
                             <p class="mt-0.5 break-words text-night-700 dark:text-night-200">{{ $comment->body }}</p>
                         </div>
-                        <flux:button size="sm" variant="ghost" icon="trash" wire:click="deleteComment({{ $comment->id }})" wire:confirm="{{ __('Delete this comment?') }}" :aria-label="__('Delete comment')" />
+                        <flux:button size="sm" variant="ghost" icon="trash" x-on:click="askConfirm({ title: '{{ __('Delete this comment?') }}', confirm: '{{ __('Delete') }}', run: () => $wire.deleteComment({{ $comment->id }}) })" :aria-label="__('Delete comment')" />
                     </li>
                 @empty
                     <li class="py-10 text-center text-night-600 dark:text-night-300">
@@ -380,7 +380,7 @@ new #[Title('Livestream')] class extends Component {
                                 <flux:badge size="sm" color="amber">{{ __('Add the YouTube link') }}</flux:badge>
                             @endif
                             <flux:button size="sm" wire:click="startEdit({{ $past->id }})">{{ __('Edit') }}</flux:button>
-                            <flux:button size="sm" variant="ghost" icon="trash" wire:click="deletePast({{ $past->id }})" wire:confirm="{{ __('Delete this broadcast and its glimpse?') }}" :aria-label="__('Delete broadcast')" />
+                            <flux:button size="sm" variant="ghost" icon="trash" x-on:click="askConfirm({ title: '{{ __('Delete this broadcast and its glimpse?') }}', confirm: '{{ __('Delete') }}', run: () => $wire.deletePast({{ $past->id }}) })" :aria-label="__('Delete broadcast')" />
                         </div>
                     </div>
                 </article>

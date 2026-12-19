@@ -784,14 +784,14 @@ new class extends Component {
                 </form>
 
                 @if ($booking->status !== App\Enums\BookingStatus::Cancelled)
-                    <form wire:submit="cancel" class="space-y-3 border-t border-zinc-200 pt-5 dark:border-zinc-700">
+                    <form x-on:submit.prevent class="space-y-3 border-t border-zinc-200 pt-5 dark:border-zinc-700">
                         <flux:input wire:model="cancelReason" :label="__('Cancellation reason (sent to the customer)')" :placeholder="__('Optional')" />
-                        <flux:button type="submit" size="sm" variant="danger" wire:confirm="{{ __('Cancel this booking and remove it from Google Calendar?') }}">{{ __('Cancel booking') }}</flux:button>
+                        <flux:button type="button" size="sm" variant="danger" x-on:click="askConfirm({ title: '{{ __('Cancel this booking?') }}', body: '{{ __('It is removed from Google Calendar and the customer is told.') }}', confirm: '{{ __('Cancel booking') }}', run: () => $wire.cancel() })">{{ __('Cancel booking') }}</flux:button>
                     </form>
                 @endif
 
                 <div class="border-t border-zinc-200 pt-5 dark:border-zinc-700">
-                    <flux:button size="sm" variant="danger" icon="trash" wire:click="deleteBooking" wire:confirm="{{ __('Delete this booking permanently? It cannot be undone and its Google Calendar event will be removed. The customer will not be emailed.') }}">{{ __('Delete booking') }}</flux:button>
+                    <flux:button size="sm" variant="danger" icon="trash" x-on:click="askConfirm({ title: '{{ __('Delete this booking permanently?') }}', body: '{{ __('It cannot be undone. Its Google Calendar event will be removed, and the customer will not be emailed.') }}', confirm: '{{ __('Delete booking') }}', run: () => $wire.deleteBooking() })">{{ __('Delete booking') }}</flux:button>
                 </div>
             </div>
         @endif

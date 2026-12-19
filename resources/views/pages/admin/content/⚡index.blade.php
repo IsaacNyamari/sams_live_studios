@@ -100,7 +100,7 @@ new class extends Component {
                 </div>
                 <div class="flex shrink-0 gap-1" wire:sort:ignore>
                     <flux:button size="sm" icon="pencil-square" :href="route('admin.'.$type.'.edit', $item->id)" wire:navigate>{{ __('Edit') }}</flux:button>
-                    <flux:button size="sm" variant="ghost" icon="trash" wire:click="delete({{ $item->id }})" wire:confirm="{{ __('Delete this item? Its images stay in the media library.') }}" :aria-label="__('Delete')" />
+                    <flux:button size="sm" variant="ghost" icon="trash" x-on:click="askConfirm({ title: '{{ __('Delete this item?') }}', body: '{{ __('Its images stay in the media library.') }}', confirm: '{{ __('Delete') }}', run: () => $wire.delete({{ $item->id }}) })" :aria-label="__('Delete')" />
                 </div>
             </li>
         @empty
