@@ -24,6 +24,24 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->forceHttpsStorageUrls();
+    }
+
+    /**
+     * Storage URLs are built from APP_URL, not the request. If APP_URL is still
+     * http:// in production, pages served over https get blocked mixed content.
+     */
+    protected function forceHttpsStorageUrls(): void
+    {
+        if (! app()->isProduction()) {
+            return;
+        }
+
+        $url = (string) config('filesystems.disks.public.url');
+
+        if (str_starts_with($url, 'http://')) {
+            config(['filesystems.disks.public.url' => 'https://'.substr($url, strlen('http://'))]);
+        }
     }
 
     /**
