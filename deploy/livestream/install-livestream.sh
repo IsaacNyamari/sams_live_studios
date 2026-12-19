@@ -85,7 +85,7 @@ cat > "$HLS_DIR/$PLAY-master.m3u8" <<MASTER
 #EXTM3U
 #EXT-X-STREAM-INF:BANDWIDTH=3000000
 $PLAY.m3u8
-#EXT-X-STREAM-INF:BANDWIDTH=800000,RESOLUTION=640x360
+#EXT-X-STREAM-INF:BANDWIDTH=300000,RESOLUTION=426x240
 $PLAY-low.m3u8
 MASTER
 
@@ -99,9 +99,9 @@ ffmpeg -hide_banner -nostdin -loglevel warning \
         -max_muxing_queue_size 512 \
         -hls_segment_filename "$HLS_DIR/$PLAY-%05d.ts" "$HLS_DIR/$PLAY.m3u8" \
     -map 0:v:0 -map '0:a:0?' \
-        -vf scale=-2:360 -c:v libx264 -preset veryfast -tune zerolatency \
-        -b:v 700k -maxrate 800k -bufsize 1400k -g 120 -keyint_min 120 -sc_threshold 0 \
-        -c:a aac -b:a 64k -ac 2 -max_muxing_queue_size 512 \
+        -vf scale=-2:240 -c:v libx264 -preset veryfast -tune zerolatency \
+        -b:v 250k -maxrate 300k -bufsize 500k -g 120 -keyint_min 120 -sc_threshold 0 \
+        -c:a aac -b:a 32k -ac 2 -max_muxing_queue_size 512 \
         -f hls -hls_time 4 -hls_list_size 6 -hls_flags delete_segments+omit_endlist \
         -hls_segment_filename "$HLS_DIR/$PLAY-low-%05d.ts" "$HLS_DIR/$PLAY-low.m3u8" \
     -map 0:v:0 -map '0:a:0?' -t "$GLIMPSE_SECONDS" \
