@@ -87,17 +87,35 @@ ffmpeg -hide_banner -nostdin -loglevel warning \
     -i "rtmp://127.0.0.1:1935/live/$NAME" \
     -map 0:v:0 -map '0:a:0?' -c copy \
         -f hls -hls_time 4 -hls_list_size 6 -hls_flags delete_segments+omit_endlist \
+        -max_muxing_queue_size 512 \
         -hls_segment_filename "$HLS_DIR/$PLAY-%05d.ts" "$HLS_DIR/$PLAY.m3u8" \
     -map 0:v:0 -map '0:a:0?' -t "$GLIMPSE_SECONDS" \
         -c:v libx264 -preset veryfast -b:v 1200k -maxrate 1400k -bufsize 2400k \
         -vf scale=-2:480 -g 60 -c:a aac -b:a 96k -movflags +faststart -f mp4 "$TMP_GLIMPSE" &
 FF=$!
 
+# Memory guard: a stalled upload once let ffmpeg grow past 3 GB and the kernel killed
+# nginx along with it. Stop ffmpeg cleanly above the limit so the server keeps running.
+MAX_RSS_KB=1572864
+(
+    while kill -0 "$FF" 2>/dev/null; do
+        rss=$(awk '/^VmRSS/ {print $2}' "/proc/$FF/status" 2>/dev/null || echo 0)
+        if [ "${rss:-0}" -gt "$MAX_RSS_KB" ]; then
+            echo "humsols-live-relay: ffmpeg used ${rss} kB, stopping it" >&2
+            kill -INT "$FF" 2>/dev/null
+            break
+        fi
+        sleep 2
+    done
+) &
+WATCH=$!
+
 # nginx sends TERM when the publisher disconnects: let ffmpeg finish the files cleanly.
 trap 'kill -INT "$FF" 2>/dev/null' TERM INT HUP
 wait "$FF" || true
 wait "$FF" 2>/dev/null || true
 trap - TERM INT HUP
+kill "$WATCH" 2>/dev/null || true
 
 # The live playlist is only useful while the stream runs.
 rm -f "$HLS_DIR/$PLAY.m3u8" "$HLS_DIR/$PLAY"-*.ts
