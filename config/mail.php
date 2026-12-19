@@ -115,4 +115,22 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Markdown Mail Settings
+    |--------------------------------------------------------------------------
+    |
+    | Booking and contact emails use the branded header, footer and theme in
+    | resources/views/vendor/mail so every message looks like the studio.
+    |
+    */
+
+    'markdown' => [
+        'theme' => 'sams',
+
+        'paths' => [
+            resource_path('views/vendor/mail'),
+        ],
+    ],
+
 ];
