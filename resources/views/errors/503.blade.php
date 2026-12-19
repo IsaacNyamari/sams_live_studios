@@ -1,0 +1,5 @@
+@extends('errors.layout')
+@section('code', '503')
+@section('eyebrow', 'Back soon')
+@section('title', 'We are updating the studio site')
+@section('message', 'The site is briefly offline for maintenance. Please check back shortly.')

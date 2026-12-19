@@ -1,0 +1,5 @@
+@extends('errors.layout')
+@section('code', '404')
+@section('eyebrow', 'Not found')
+@section('title', 'This page has wandered off')
+@section('message', 'The address may be mistyped, or the page has moved. Try the home page or the menu above.')

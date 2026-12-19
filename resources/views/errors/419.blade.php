@@ -1,0 +1,5 @@
+@extends('errors.layout')
+@section('code', '419')
+@section('eyebrow', 'Session expired')
+@section('title', 'Your session has timed out')
+@section('message', 'For your security, the form expired before it was sent. Refresh the page and try again.')
