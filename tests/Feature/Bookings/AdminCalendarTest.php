@@ -175,3 +175,37 @@ test('a link to a booking opens it on the calendar', function () {
     Livewire::actingAs(userWithRole('admin'))->withQueryParams(['booking' => $booking->id])
         ->test('bookings.calendar')->assertSet('selected', $booking->id)->assertSee($booking->reference);
 });
+
+test('an admin can delete a booking and its Google event', function () {
+    connectGoogle();
+    $booking = Booking::factory()->confirmed()->at(studioDay(4, '10:00'))->create(['google_event_id' => 'evt_9']);
+
+    Livewire::actingAs(userWithRole('admin'))->test('bookings.calendar')
+        ->call('open', $booking->id)
+        ->call('deleteBooking')->assertHasNoErrors();
+
+    expect(Booking::query()->find($booking->id))->toBeNull();
+    Http::assertSent(fn (Request $r) => $r->method() === 'DELETE' && str_ends_with($r->url(), '/events/evt_9'));
+});
+
+test('a booking is kept when Google refuses to delete its event', function () {
+    connectGoogle();
+    fakeGoogle(['DELETE *events/evt_9' => Http::response('error', 500)]);
+    $booking = Booking::factory()->confirmed()->at(studioDay(4, '10:00'))->create(['google_event_id' => 'evt_9']);
+
+    Livewire::actingAs(userWithRole('admin'))->test('bookings.calendar')
+        ->call('open', $booking->id)
+        ->call('deleteBooking');
+
+    expect(Booking::query()->find($booking->id))->not->toBeNull();
+});
+
+test('a booking without a Google event is deleted directly', function () {
+    $booking = Booking::factory()->create(['google_event_id' => null]);
+
+    Livewire::actingAs(userWithRole('admin'))->test('bookings.calendar')
+        ->call('open', $booking->id)
+        ->call('deleteBooking');
+
+    expect(Booking::query()->find($booking->id))->toBeNull();
+});

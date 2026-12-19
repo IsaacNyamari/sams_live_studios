@@ -170,6 +170,35 @@ class BookingCalendarSync
         return $events;
     }
 
+    /**
+     * Removes the booking's Google event before the booking is deleted.
+     * Returns false when Google refuses, so the booking is kept and no event is orphaned.
+     */
+    public function removeEvent(Booking $booking): bool
+    {
+        if ($booking->google_event_id === null) {
+            return true;
+        }
+
+        $connection = $this->connection();
+
+        if ($connection === null) {
+            return true;
+        }
+
+        try {
+            $this->google->deleteEvent($connection, $booking->google_event_id);
+        } catch (GoogleCalendarException $e) {
+            report($e);
+
+            return false;
+        }
+
+        $this->forgetEventCache();
+
+        return true;
+    }
+
     public function forgetEventCache(): void
     {
         foreach ((array) Cache::pull('bookings:google-events:keys', []) as $key) {

@@ -355,6 +355,24 @@ new class extends Component {
         $this->refreshAfterChange('Booking cancelled.');
     }
 
+    /** Permanently deletes a booking and its Google event. Keeps the booking if Google refuses. */
+    public function deleteBooking(BookingCalendarSync $sync): void
+    {
+        $booking = $this->authorizedBooking();
+
+        if (! $sync->removeEvent($booking)) {
+            Flux::toast(variant: 'danger', text: 'Could not remove the Google Calendar event, so the booking was kept. Try again.');
+
+            return;
+        }
+
+        $booking->delete();
+        $this->closeBooking();
+        $this->resetComputed();
+        Flux::modal('booking-details')->close();
+        Flux::toast(variant: 'success', text: 'Booking deleted.');
+    }
+
     public function saveNotes(BookingManager $bookings): void
     {
         $booking = $this->authorizedBooking();
@@ -771,6 +789,10 @@ new class extends Component {
                         <flux:button type="submit" size="sm" variant="danger" wire:confirm="{{ __('Cancel this booking and remove it from Google Calendar?') }}">{{ __('Cancel booking') }}</flux:button>
                     </form>
                 @endif
+
+                <div class="border-t border-zinc-200 pt-5 dark:border-zinc-700">
+                    <flux:button size="sm" variant="danger" icon="trash" wire:click="deleteBooking" wire:confirm="{{ __('Delete this booking permanently? It cannot be undone and its Google Calendar event will be removed. The customer will not be emailed.') }}">{{ __('Delete booking') }}</flux:button>
+                </div>
             </div>
         @endif
     </flux:modal>
