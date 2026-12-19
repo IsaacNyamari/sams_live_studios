@@ -23,9 +23,11 @@ set -euo pipefail
 : "${APP_URL:?Set APP_URL to the public URL of the Laravel app, e.g. https://samslivestudios.com}"
 : "${HOOK_TOKEN:?Set HOOK_TOKEN to the shared secret (same value as LIVESTREAM_HOOK_TOKEN in the app)}"
 : "${MEDIA_HOST:?Set MEDIA_HOST, e.g. live.humsols.com (its DNS must point at this server)}"
-: "${CERT_EMAIL:?Set CERT_EMAIL for the Let's Encrypt certificate}"
+: "${CERT_EMAIL:?Set CERT_EMAIL for the Lets Encrypt certificate}"
 
 APP_URL="${APP_URL%/}"
+APP_HOST="${APP_URL#*://}"
+APP_HOST="${APP_HOST%%/*}"
 HLS_DIR="/var/lib/humsols-live/hls"
 GLIMPSE_DIR="/var/lib/humsols-live/glimpses"
 RELAY_BIN="/usr/local/bin/humsols-live-relay"
@@ -130,8 +132,9 @@ rtmp {
             deny play all;
 
             notify_method post;
-            on_publish __APP_URL__/livestream/hooks/publish?token=__TOKEN__;
-            on_publish_done __APP_URL__/livestream/hooks/done?token=__TOKEN__;
+            # nginx-rtmp only calls plain http, so it talks to the loopback proxy below.
+            on_publish http://127.0.0.1:8088/livestream/hooks/publish?token=__TOKEN__;
+            on_publish_done http://127.0.0.1:8088/livestream/hooks/done?token=__TOKEN__;
 
             exec /usr/local/bin/humsols-live-relay $name;
             exec_kill_signal term;
@@ -139,8 +142,26 @@ rtmp {
     }
 }
 RTMP
-sed -i "s|__APP_URL__|$APP_URL|g; s|__TOKEN__|$HOOK_TOKEN|g" "$RTMP_CONF"
+sed -i "s|__TOKEN__|$HOOK_TOKEN|g" "$RTMP_CONF"
 chmod 640 "$RTMP_CONF"
+
+log "Writing the loopback proxy that forwards RTMP callbacks to the app over HTTPS"
+# Only this server can reach 127.0.0.1:8088. Requests are passed on to APP_URL.
+cat > /etc/nginx/sites-available/humsols-live-hooks <<PROXY
+server {
+    listen 127.0.0.1:8088;
+    server_name _;
+
+    location / {
+        proxy_pass $APP_URL;
+        proxy_set_header Host $APP_HOST;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_ssl_server_name on;
+        proxy_ssl_name $APP_HOST;
+    }
+}
+PROXY
+ln -sfn /etc/nginx/sites-available/humsols-live-hooks /etc/nginx/sites-enabled/humsols-live-hooks
 
 if ! grep -q 'humsols-rtmp.conf' /etc/nginx/nginx.conf; then
     printf '\n# Sam'"'"'s Live Studios RTMP ingest\ninclude /etc/nginx/humsols-rtmp.conf;\n' >> /etc/nginx/nginx.conf
