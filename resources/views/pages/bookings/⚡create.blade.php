@@ -4,7 +4,6 @@ use App\Models\Booking;
 use App\Services\Bookings\BookingManager;
 use Carbon\CarbonImmutable;
 use Flux\Flux;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -115,14 +114,6 @@ new #[Layout('layouts::site'), Title('Book a session')] class extends Component
 
             return;
         }
-
-        $key = 'booking-form:'.request()->ip();
-        if (RateLimiter::tooManyAttempts($key, 5)) {
-            $this->addError('form', 'You have sent several booking requests already. Please try again later, or call us directly.');
-
-            return;
-        }
-        RateLimiter::hit($key, 3600);
 
         $booking = $bookings->request([
             'name' => $data['name'],

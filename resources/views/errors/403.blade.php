@@ -1,0 +1,5 @@
+@extends('errors.layout')
+@section('code', '403')
+@section('eyebrow', 'Access denied')
+@section('title', 'You do not have access here')
+@section('message', 'This area is reserved for studio staff. If you think this is a mistake, contact us and we will sort it out.')

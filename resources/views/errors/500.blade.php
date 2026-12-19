@@ -1,0 +1,5 @@
+@extends('errors.layout')
+@section('code', '500')
+@section('eyebrow', 'Something went wrong')
+@section('title', 'We hit a snag')
+@section('message', 'An unexpected error happened on our side. We have been notified. Please try again in a moment.')

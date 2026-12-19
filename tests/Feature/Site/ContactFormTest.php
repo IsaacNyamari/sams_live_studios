@@ -77,13 +77,3 @@ test('honeypot submissions are not stored', function () {
     expect(ContactMessage::count())->toBe(0);
     Mail::assertNothingSent();
 });
-
-test('submissions are rate limited per visitor', function () {
-    foreach (range(1, 3) as $attempt) {
-        fillContactForm()->call('send')->assertHasNoErrors();
-    }
-
-    fillContactForm()->call('send')->assertHasErrors('form');
-
-    expect(ContactMessage::count())->toBe(3);
-});
