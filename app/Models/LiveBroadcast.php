@@ -97,10 +97,13 @@ class LiveBroadcast extends Model
         $this->comments()->delete();
     }
 
-    /** HLS playlist for the live page. Only served while on air. */
+    /**
+     * HLS master playlist for the live page: the player chooses between the full
+     * and the low-bitrate copy to match the viewer's connection. Only while on air.
+     */
     public function playbackUrl(): ?string
     {
-        return $this->isLive() ? config('livestream.media_url').'/hls/'.$this->playback_id.'.m3u8' : null;
+        return $this->isLive() ? config('livestream.media_url').'/hls/'.$this->playback_id.'-master.m3u8' : null;
     }
 
     public function glimpseUrl(): ?string

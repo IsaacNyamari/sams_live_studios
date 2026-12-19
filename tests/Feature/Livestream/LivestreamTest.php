@@ -38,7 +38,7 @@ test('a valid stream key marks the broadcast live and exposes the HLS playlist, 
     $response = $this->getJson(route('livestream.status'))->assertOk()->assertJson(['state' => 'live']);
     $playback = $response->json('broadcast.playback_url');
 
-    expect($playback)->toEndWith('https://media.test/hls/'.$broadcast->playback_id.'.m3u8')
+    expect($playback)->toEndWith('https://media.test/hls/'.$broadcast->playback_id.'-master.m3u8')
         ->and($playback)->not->toContain($broadcast->stream_key);
 });
 
